@@ -4,7 +4,7 @@ part 'subscription.g.dart';
 
 @collection
 class Subscription {
-  static const defaultTrialLimitSeconds = 14 * 24 * 60 * 60;
+  static const defaultTrialLimitSeconds = 60 * 24 * 60 * 60;
 
   Id id = Isar.autoIncrement;
 

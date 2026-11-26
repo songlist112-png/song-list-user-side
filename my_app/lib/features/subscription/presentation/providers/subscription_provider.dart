@@ -19,12 +19,23 @@ enum SubscriptionGateStatus {
 }
 
 class SubscriptionGateState {
-  const SubscriptionGateState(this.status, {this.entitlement});
+  const SubscriptionGateState(
+    this.status, {
+    this.entitlement,
+    this.isServerVerified = false,
+  });
 
   const SubscriptionGateState.loading() : this(SubscriptionGateStatus.loading);
 
   final SubscriptionGateStatus status;
   final SubscriptionEntitlement? entitlement;
+  final bool isServerVerified;
+  bool get canPurchase =>
+      isServerVerified &&
+      entitlement?.billingVerified == true &&
+      (status == SubscriptionGateStatus.expired ||
+          (status == SubscriptionGateStatus.entitled &&
+              entitlement?.status == SubscriptionStatus.trial));
 }
 
 final subscriptionRepositoryProvider = Provider<SubscriptionRepository>((ref) {
@@ -73,7 +84,7 @@ class SubscriptionGateController extends StateNotifier<SubscriptionGateState> {
 
     try {
       final entitlement = await _repository.validate(userId);
-      if (mounted) _setEntitlement(entitlement);
+      if (mounted) _setEntitlement(entitlement, serverVerified: true);
     } catch (error) {
       SubscriptionEntitlement? cached;
       try {
@@ -110,14 +121,21 @@ class SubscriptionGateController extends StateNotifier<SubscriptionGateState> {
     return Future<void>.value();
   }
 
-  void _setEntitlement(SubscriptionEntitlement entitlement) {
+  void _setEntitlement(
+    SubscriptionEntitlement entitlement, {
+    bool serverVerified = false,
+  }) {
     final now = _clock();
     final status = entitlement.canAccessAt(now)
         ? SubscriptionGateStatus.entitled
         : entitlement.isExpiredAt(now)
         ? SubscriptionGateStatus.expired
         : SubscriptionGateStatus.internetRequired;
-    state = SubscriptionGateState(status, entitlement: entitlement);
+    state = SubscriptionGateState(
+      status,
+      entitlement: entitlement,
+      isServerVerified: serverVerified,
+    );
     if (status == SubscriptionGateStatus.entitled) {
       _scheduleAccessDeadline(entitlement, now);
     }

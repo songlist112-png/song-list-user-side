@@ -33,6 +33,26 @@ void main() {
     if (await directory.exists()) await directory.delete(recursive: true);
   });
 
+  test('checks account again inside the cache write transaction', () async {
+    var valid = true;
+    final cache = BoardSyncCache(
+      isar: isar,
+      userId: 'user',
+      checkCurrent: () {
+        if (!valid) throw StateError('Account changed');
+      },
+    );
+    await cache.applyStructure(_structure(), isInitial: true);
+    valid = false;
+    await expectLater(
+      cache.applySongPage([
+        _songRow('new-song', position: 0, title: 'Stale response'),
+      ]),
+      throwsStateError,
+    );
+    expect(_cachedBoard(isar).columns.single.songs, isEmpty);
+  });
+
   test('publishes structure before bulk song pages complete', () async {
     final cache = BoardSyncCache(isar: isar, userId: 'user');
 
@@ -68,6 +88,36 @@ void main() {
     final attachment = board.columns.single.songs.first.attachments.single;
     expect(attachment.storagePath, contains('chart.pdf'));
     expect(attachment.localPath, isNull);
+  });
+
+  test('keeps admin positions across out-of-order pages and ties', () async {
+    var cache = BoardSyncCache(isar: isar, userId: 'user');
+    await cache.applyStructure(_structure(), isInitial: true);
+    await cache.applySongPage([
+      _songRow('last', position: 9, title: 'Last'),
+      _songRow('middle', position: 5, title: 'Middle'),
+    ]);
+
+    cache = BoardSyncCache(isar: isar, userId: 'user');
+    await cache.applySongPage([
+      _songRow('z-older', position: 5, title: 'Older')
+        ..['created_at'] = '2026-08-01T00:00:00Z',
+      _songRow('first', position: 2, title: 'First'),
+      _songRow('a-newer', position: 5, title: 'Newer')
+        ..['created_at'] = '2026-08-20T00:00:00Z',
+    ]);
+    expect(_cachedBoard(isar).columns.single.songs.map((song) => song.id), [
+      'first',
+      'z-older',
+      'middle',
+      'a-newer',
+      'last',
+    ]);
+
+    await cache.applySongPage([
+      _songRow('last', position: 0, title: 'Moved to first'),
+    ]);
+    expect(_cachedBoard(isar).columns.single.songs.first.id, 'last');
   });
 
   test('incremental page updates and deletes only changed songs', () async {
@@ -297,6 +347,7 @@ Map<String, dynamic> _songRow(
   'lyrics': '',
   'position': position,
   'deleted': deleted,
+  'created_at': DateTime.utc(2026, 8, 19).toIso8601String(),
   'updated_at': DateTime.utc(2026, 8, 19).toIso8601String(),
   'artist_name': null,
   'label_ids': <String>[],

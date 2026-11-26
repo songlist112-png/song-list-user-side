@@ -1,4 +1,7 @@
+import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:google_sign_in/google_sign_in.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:my_app/features/auth/presentation/controllers/auth_controller.dart';
@@ -11,7 +14,37 @@ class MockAuthResponse extends Mock implements AuthResponse {}
 
 class MockGoogleAuthClient extends Mock implements GoogleAuthClient {}
 
+class MockGoogleSignIn extends Mock implements GoogleSignIn {}
+
+class MockGoogleAuthentication extends Mock
+    implements GoogleSignInAuthentication {}
+
 void main() {
+  test(
+    'native Google failure logs only status and preserves exception',
+    () async {
+      final googleSignIn = MockGoogleSignIn();
+      final error = PlatformException(
+        code: 'sign_in_failed',
+        message: 'a.b: 10: sensitive-message',
+        details: {'id_token': 'sensitive-token'},
+      );
+      when(() => googleSignIn.signIn()).thenThrow(error);
+      final logs = <String?>[];
+      final originalDebugPrint = debugPrint;
+      debugPrint = (String? message, {int? wrapWidth}) => logs.add(message);
+      addTearDown(() => debugPrint = originalDebugPrint);
+
+      await expectLater(
+        NativeGoogleAuthClient(googleSignIn: googleSignIn).authenticate(),
+        throwsA(same(error)),
+      );
+      expect(logs, [
+        'Google sign-in native failure: code=sign_in_failed, Android status=10',
+      ]);
+    },
+  );
+
   late MockSupabaseClient mockSupabaseClient;
   late MockGoTrueClient mockGoTrueClient;
   late MockGoogleAuthClient mockGoogleAuthClient;
@@ -30,6 +63,45 @@ void main() {
       googleAuthClient: mockGoogleAuthClient,
     );
   });
+
+  test(
+    'Google token rejection logs safe reason and preserves exception',
+    () async {
+      final authentication = MockGoogleAuthentication();
+      when(() => authentication.idToken).thenReturn('sensitive-id-token');
+      when(
+        () => authentication.accessToken,
+      ).thenReturn('sensitive-access-token');
+      when(
+        () => mockGoogleAuthClient.authenticate(),
+      ).thenAnswer((_) async => authentication);
+      const error = AuthException(
+        'Unacceptable audience: sensitive-id-token',
+        statusCode: '400',
+        code: 'bad_jwt',
+      );
+      when(
+        () => mockGoTrueClient.signInWithIdToken(
+          provider: OAuthProvider.google,
+          idToken: 'sensitive-id-token',
+          accessToken: 'sensitive-access-token',
+        ),
+      ).thenThrow(error);
+      final logs = <String?>[];
+      final originalDebugPrint = debugPrint;
+      debugPrint = (String? message, {int? wrapWidth}) => logs.add(message);
+      addTearDown(() => debugPrint = originalDebugPrint);
+
+      await expectLater(
+        authController.signInWithGoogle(),
+        throwsA(same(error)),
+      );
+
+      expect(logs, [
+        'Google sign-in Supabase failure: code=bad_jwt, status=400, reason=unacceptable_audience',
+      ]);
+    },
+  );
 
   group('AuthController - signInWithEmail', () {
     test('successfully signs in with email and password', () async {

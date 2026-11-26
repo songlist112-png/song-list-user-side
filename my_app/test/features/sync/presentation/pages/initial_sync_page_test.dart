@@ -1,10 +1,43 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:my_app/core/services/sync_service.dart';
 import 'package:my_app/features/sync/presentation/pages/initial_sync_page.dart';
 
 void main() {
+  testWidgets(
+    'failed initial sync can open account deletion without sync completion',
+    (tester) async {
+      final router = GoRouter(
+        routes: [
+          GoRoute(
+            path: '/',
+            builder: (_, _) => InitialSyncPage(
+              status: const SyncStatus(
+                phase: SyncPhase.failed,
+                isInitialSync: true,
+              ),
+              onRetry: () async {},
+              onSignOut: () async {},
+            ),
+          ),
+          GoRoute(
+            path: '/account/delete',
+            builder: (_, _) =>
+                const Scaffold(body: Text('Account deletion form')),
+          ),
+        ],
+      );
+      addTearDown(router.dispose);
+      await tester.pumpWidget(MaterialApp.router(routerConfig: router));
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(find.text('Request account deletion'));
+      await tester.tap(find.text('Request account deletion'));
+      await tester.pumpAndSettle();
+      expect(find.text('Account deletion form'), findsOneWidget);
+    },
+  );
   testWidgets('shows real song progress on compact Android and iOS screens', (
     tester,
   ) async {

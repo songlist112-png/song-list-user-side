@@ -98,10 +98,11 @@ class SyncRemoteDataSource {
       .timeout(_songPageTimeout);
 
   Future<Map<String, List<String>>> fetchOwnedSongOrders(
-    Set<String> columnIds,
-  ) async {
+    Set<String> columnIds, {
+    String? userId,
+  }) async {
     if (columnIds.isEmpty) return const {};
-    final userId = _client.auth.currentUser?.id;
+    userId ??= _client.auth.currentUser?.id;
     if (userId == null) throw const AuthException('Authentication required');
     final response = await _client
         .from('songs')

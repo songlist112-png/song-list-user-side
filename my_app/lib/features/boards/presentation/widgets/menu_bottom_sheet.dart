@@ -4,7 +4,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../app/theme/app_colors.dart';
-import '../../../../app/theme/app_theme.dart';
 import '../../../../shared/models/artist.dart';
 import '../../../../shared/models/label.dart';
 import '../../application/board_detail_controller.dart';
@@ -12,7 +11,6 @@ import '../../application/board_detail_controller.dart';
 class MenuBottomSheet extends ConsumerStatefulWidget {
   final bool showArtist;
   final bool showBpm;
-  final bool darkMode;
   final bool viewMode;
   final bool wideColumns;
   final List<Artist> artists;
@@ -20,7 +18,6 @@ class MenuBottomSheet extends ConsumerStatefulWidget {
   final bool readOnly;
   final Future<bool> Function(bool) onShowArtistChanged;
   final Future<bool> Function(bool) onShowBpmChanged;
-  final Future<bool> Function(bool) onDarkModeChanged;
   final ValueChanged<bool> onViewModeChanged;
   final ValueChanged<bool> onWideColumnsChanged;
   final VoidCallback onAddArtist;
@@ -36,7 +33,6 @@ class MenuBottomSheet extends ConsumerStatefulWidget {
     super.key,
     required this.showArtist,
     required this.showBpm,
-    required this.darkMode,
     required this.viewMode,
     required this.wideColumns,
     required this.artists,
@@ -44,7 +40,6 @@ class MenuBottomSheet extends ConsumerStatefulWidget {
     this.readOnly = false,
     required this.onShowArtistChanged,
     required this.onShowBpmChanged,
-    required this.onDarkModeChanged,
     required this.onViewModeChanged,
     required this.onWideColumnsChanged,
     required this.onAddArtist,
@@ -64,18 +59,17 @@ class MenuBottomSheet extends ConsumerStatefulWidget {
 class _MenuBottomSheetState extends ConsumerState<MenuBottomSheet> {
   late bool _showArtist;
   late bool _showBpm;
-  late bool _darkMode;
   late bool _viewMode;
   late bool _wideColumns;
 
-  ColorScheme get _colors => AppTheme.forMode(darkMode: _darkMode).colorScheme;
+  ColorScheme get _colors => Theme.of(context).colorScheme;
+  bool get _canManage => !widget.readOnly && !_viewMode;
 
   @override
   void initState() {
     super.initState();
     _showArtist = widget.showArtist;
     _showBpm = widget.showBpm;
-    _darkMode = widget.darkMode;
     _viewMode = widget.viewMode;
     _wideColumns = widget.wideColumns;
   }
@@ -85,223 +79,211 @@ class _MenuBottomSheetState extends ConsumerState<MenuBottomSheet> {
     final bottomPadding = MediaQuery.of(context).viewInsets.bottom + 20;
     final isMutating = ref.watch(boardDetailIsMutatingProvider);
 
-    return Theme(
-      data: AppTheme.forMode(darkMode: _darkMode),
-      child: Scaffold(
-        backgroundColor: _colors.surface,
-        body: AbsorbPointer(
-          absorbing: isMutating,
-          child: SafeArea(
-            child: Padding(
-              padding: EdgeInsets.only(
-                left: 20,
-                right: 20,
-                top: 8,
-                bottom: bottomPadding,
-              ),
-              child: SingleChildScrollView(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    if (isMutating) ...[
-                      const LinearProgressIndicator(minHeight: 2),
-                      const SizedBox(height: 12),
-                    ],
-                    // Header
+    return Scaffold(
+      backgroundColor: _colors.surface,
+      body: AbsorbPointer(
+        absorbing: isMutating,
+        child: SafeArea(
+          child: Padding(
+            padding: EdgeInsets.only(
+              left: 20,
+              right: 20,
+              top: 8,
+              bottom: bottomPadding,
+            ),
+            child: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  if (isMutating) ...[
+                    const LinearProgressIndicator(minHeight: 2),
                     const SizedBox(height: 12),
-                    Center(
-                      child: Text(
-                        'Settings',
-                        style: TextStyle(
-                          fontSize: 18,
-                          fontWeight: FontWeight.w600,
-                          color: _colors.onSurface,
-                        ),
-                      ),
-                    ),
-                    // if (widget.readOnly) ...[
-                    //   const SizedBox(height: 6),
-                    //   Center(
-                    //     child: Text(
-                    //       'Admin-created board · read only',
-                    //       style: TextStyle(
-                    //         fontSize: 12,
-                    //         color: _colors.onSurfaceVariant,
-                    //       ),
-                    //     ),
-                    //   ),
-                    // ],
-                    const SizedBox(height: 20),
-
-                    // // Export / Import Section
-                    // _buildSection(
-                    //   title: 'DATA MANAGEMENT',
-                    //   child: Row(
-                    //     children: [
-                    //       Expanded(
-                    //         child: _buildActionButton(
-                    //           icon: Icons.upload_outlined,
-                    //           label: 'Export',
-                    //           onPressed: widget.onExport,
-                    //           isPrimary: true,
-                    //         ),
-                    //       ),
-                    //       const SizedBox(width: 12),
-                    //       Expanded(
-                    //         child: _buildActionButton(
-                    //           icon: Icons.download_outlined,
-                    //           label: 'Import',
-                    //           onPressed: widget.onImport,
-                    //           isPrimary: false,
-                    //         ),
-                    //       ),
-                    //     ],
-                    //   ),
-                    // ),
-
-                    // const SizedBox(height: 24),
-
-                    // Display Settings
-                    _buildSection(
-                      title: 'DISPLAY SETTINGS',
-                      child: Container(
-                        decoration: BoxDecoration(
-                          color: _colors.surface,
-                          borderRadius: BorderRadius.circular(12),
-                          border: Border.all(
-                            color: _colors.outline.withValues(alpha: 0.5),
-                          ),
-                        ),
-                        child: Column(
-                          children: [
-                            _buildSwitchTile(
-                              icon: Icons.visibility_outlined,
-                              title: 'View Mode',
-                              subtitle: 'Hide board editing controls',
-                              value: _viewMode,
-                              onChanged: _changeViewMode,
-                            ),
-                            _buildDivider(),
-                            _buildSwitchTile(
-                              icon: Icons.width_wide_outlined,
-                              title: 'Wide Song Columns',
-                              subtitle: 'Give lyrics more horizontal space',
-                              value: _wideColumns,
-                              onChanged: _changeWideColumns,
-                            ),
-                            _buildDivider(),
-                            _buildSwitchTile(
-                              icon: Icons.person_outline,
-                              title: 'Show Artist',
-                              subtitle: 'Display artist names on song cards',
-                              value: _showArtist,
-                              onChanged: (value) =>
-                                  unawaited(_changeShowArtist(value)),
-                            ),
-                            _buildDivider(),
-                            _buildSwitchTile(
-                              icon: Icons.speed,
-                              title: 'Show BPM',
-                              subtitle: 'Display tempo on song cards',
-                              value: _showBpm,
-                              onChanged: (value) =>
-                                  unawaited(_changeShowBpm(value)),
-                            ),
-                            _buildDivider(),
-                            _buildSwitchTile(
-                              icon: Icons.dark_mode_outlined,
-                              title: 'Dark Mode',
-                              subtitle: 'Use dark theme colors',
-                              value: _darkMode,
-                              onChanged: (value) =>
-                                  unawaited(_changeDarkMode(value)),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-
-                    const SizedBox(height: 24),
-
-                    // Artists Section
-                    _buildSection(
-                      title: 'ARTISTS (${widget.artists.length})',
-                      child: Column(
-                        children: [
-                          if (widget.artists.isEmpty)
-                            _buildEmptyState(
-                              icon: Icons.person_outline,
-                              message: 'No artists added yet',
-                            )
-                          else
-                            ...widget.artists.map(
-                              (artist) => _buildListItem(
-                                title: artist.name,
-                                icon: Icons.person,
-                                onEdit: !widget.readOnly && artist.canEdit
-                                    ? () => widget.onUpdateArtist(artist)
-                                    : null,
-                                onDelete: !widget.readOnly && artist.canEdit
-                                    ? () => unawaited(
-                                        widget.onRemoveArtist(artist.id),
-                                      )
-                                    : null,
-                              ),
-                            ),
-                          if (!widget.readOnly) ...[
-                            const SizedBox(height: 8),
-                            _buildAddButton(
-                              label: 'Add Artist',
-                              icon: Icons.person_add_outlined,
-                              onPressed: widget.onAddArtist,
-                            ),
-                          ],
-                        ],
-                      ),
-                    ),
-
-                    const SizedBox(height: 24),
-
-                    // Labels Section
-                    _buildSection(
-                      title: 'LABELS (${widget.labels.length})',
-                      child: Column(
-                        children: [
-                          if (widget.labels.isEmpty)
-                            _buildEmptyState(
-                              icon: Icons.label_outline,
-                              message: 'No labels added yet',
-                            )
-                          else
-                            ...widget.labels.map(
-                              (label) => _buildLabelItem(
-                                label: label,
-                                onEdit: !widget.readOnly && label.canEdit
-                                    ? () => widget.onUpdateLabel(label)
-                                    : null,
-                                onDelete: !widget.readOnly && label.canEdit
-                                    ? () => unawaited(
-                                        widget.onRemoveLabel(label.id),
-                                      )
-                                    : null,
-                              ),
-                            ),
-                          if (!widget.readOnly) ...[
-                            const SizedBox(height: 8),
-                            _buildAddButton(
-                              label: 'Add Label',
-                              icon: Icons.add_circle_outline,
-                              onPressed: widget.onAddLabel,
-                            ),
-                          ],
-                        ],
-                      ),
-                    ),
-
-                    const SizedBox(height: 10),
                   ],
-                ),
+                  // Header
+                  const SizedBox(height: 12),
+                  Center(
+                    child: Text(
+                      'Settings',
+                      style: TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.w600,
+                        color: _colors.onSurface,
+                      ),
+                    ),
+                  ),
+                  // if (widget.readOnly) ...[
+                  //   const SizedBox(height: 6),
+                  //   Center(
+                  //     child: Text(
+                  //       'Admin-created board · read only',
+                  //       style: TextStyle(
+                  //         fontSize: 12,
+                  //         color: _colors.onSurfaceVariant,
+                  //       ),
+                  //     ),
+                  //   ),
+                  // ],
+                  const SizedBox(height: 20),
+
+                  // // Export / Import Section
+                  // _buildSection(
+                  //   title: 'DATA MANAGEMENT',
+                  //   child: Row(
+                  //     children: [
+                  //       Expanded(
+                  //         child: _buildActionButton(
+                  //           icon: Icons.upload_outlined,
+                  //           label: 'Export',
+                  //           onPressed: widget.onExport,
+                  //           isPrimary: true,
+                  //         ),
+                  //       ),
+                  //       const SizedBox(width: 12),
+                  //       Expanded(
+                  //         child: _buildActionButton(
+                  //           icon: Icons.download_outlined,
+                  //           label: 'Import',
+                  //           onPressed: widget.onImport,
+                  //           isPrimary: false,
+                  //         ),
+                  //       ),
+                  //     ],
+                  //   ),
+                  // ),
+
+                  // const SizedBox(height: 24),
+
+                  // Display Settings
+                  _buildSection(
+                    title: 'DISPLAY SETTINGS',
+                    child: Container(
+                      decoration: BoxDecoration(
+                        color: _colors.surface,
+                        borderRadius: BorderRadius.circular(12),
+                        border: Border.all(
+                          color: _colors.outline.withValues(alpha: 0.5),
+                        ),
+                      ),
+                      child: Column(
+                        children: [
+                          _buildSwitchTile(
+                            icon: Icons.visibility_outlined,
+                            title: 'View Mode',
+                            subtitle: 'Hide board editing controls',
+                            value: _viewMode,
+                            onChanged: _changeViewMode,
+                          ),
+                          _buildDivider(),
+                          _buildSwitchTile(
+                            icon: Icons.width_wide_outlined,
+                            title: 'Wide Song Columns',
+                            subtitle: 'Give lyrics more horizontal space',
+                            value: _wideColumns,
+                            onChanged: _changeWideColumns,
+                          ),
+                          _buildDivider(),
+                          _buildSwitchTile(
+                            icon: Icons.person_outline,
+                            title: 'Show Artist',
+                            subtitle: 'Display artist names on song cards',
+                            value: _showArtist,
+                            onChanged: (value) =>
+                                unawaited(_changeShowArtist(value)),
+                          ),
+                          _buildDivider(),
+                          _buildSwitchTile(
+                            icon: Icons.speed,
+                            title: 'Show BPM',
+                            subtitle: 'Display tempo on song cards',
+                            value: _showBpm,
+                            onChanged: (value) =>
+                                unawaited(_changeShowBpm(value)),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+
+                  const SizedBox(height: 24),
+
+                  // Artists Section
+                  _buildSection(
+                    title: 'ARTISTS (${widget.artists.length})',
+                    child: Column(
+                      children: [
+                        if (widget.artists.isEmpty)
+                          _buildEmptyState(
+                            icon: Icons.person_outline,
+                            message: 'No artists added yet',
+                          )
+                        else
+                          ...widget.artists.map(
+                            (artist) => _buildListItem(
+                              title: artist.name,
+                              icon: Icons.person,
+                              onEdit: _canManage && artist.canEdit
+                                  ? () => widget.onUpdateArtist(artist)
+                                  : null,
+                              onDelete: _canManage && artist.canEdit
+                                  ? () => unawaited(
+                                      widget.onRemoveArtist(artist.id),
+                                    )
+                                  : null,
+                            ),
+                          ),
+                        if (_canManage) ...[
+                          const SizedBox(height: 8),
+                          _buildAddButton(
+                            label: 'Add Artist',
+                            icon: Icons.person_add_outlined,
+                            onPressed: widget.onAddArtist,
+                          ),
+                        ],
+                      ],
+                    ),
+                  ),
+
+                  const SizedBox(height: 24),
+
+                  // Labels Section
+                  _buildSection(
+                    title: 'LABELS (${widget.labels.length})',
+                    child: Column(
+                      children: [
+                        if (widget.labels.isEmpty)
+                          _buildEmptyState(
+                            icon: Icons.label_outline,
+                            message: 'No labels added yet',
+                          )
+                        else
+                          ...widget.labels.map(
+                            (label) => _buildLabelItem(
+                              label: label,
+                              onEdit: _canManage && label.canEdit
+                                  ? () => widget.onUpdateLabel(label)
+                                  : null,
+                              onDelete: _canManage && label.canEdit
+                                  ? () => unawaited(
+                                      widget.onRemoveLabel(label.id),
+                                    )
+                                  : null,
+                            ),
+                          ),
+                        if (_canManage) ...[
+                          const SizedBox(height: 8),
+                          _buildAddButton(
+                            label: 'Add Label',
+                            icon: Icons.add_circle_outline,
+                            onPressed: widget.onAddLabel,
+                          ),
+                        ],
+                      ],
+                    ),
+                  ),
+
+                  const SizedBox(height: 10),
+                ],
               ),
             ),
           ),
@@ -322,13 +304,6 @@ class _MenuBottomSheetState extends ConsumerState<MenuBottomSheet> {
     setState(() => _showBpm = value);
     final didSave = await widget.onShowBpmChanged(value);
     if (!didSave && mounted) setState(() => _showBpm = previous);
-  }
-
-  Future<void> _changeDarkMode(bool value) async {
-    final previous = _darkMode;
-    setState(() => _darkMode = value);
-    final didSave = await widget.onDarkModeChanged(value);
-    if (!didSave && mounted) setState(() => _darkMode = previous);
   }
 
   void _changeViewMode(bool value) {

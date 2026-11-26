@@ -10,6 +10,7 @@ import '../../../../core/services/sync_service.dart';
 import '../../../../shared/models/song_list.dart';
 import '../../../../shared/widgets/app_snackbar.dart';
 import '../../../auth/presentation/controllers/auth_controller.dart';
+import '../../../auth/presentation/widgets/sign_out_loading.dart';
 import '../../../profile/providers/current_profile_provider.dart';
 import '../../data/board_repository.dart';
 import '../../data/last_board_store.dart';
@@ -182,14 +183,13 @@ class _BoardSelectorPageState extends ConsumerState<BoardSelectorPage>
     ).showSnackBar(SnackBar(content: Text('Could not save change: $error')));
   }
 
-  Future<void> _signOut() async {
-    await _clearRememberedBoard();
-    await ref.read(authControllerProvider).signOut();
-    if (mounted) {
-      AppSnackbar.showSuccess(context, 'Signed out successfully');
-      context.go('/login');
-    }
-  }
+  Future<void> _signOut() => signOutWithLoading(
+    context,
+    ref.read(authControllerProvider),
+    beforeSignOut: _clearRememberedBoard,
+    onSuccess: () =>
+        AppSnackbar.showSuccess(context, 'Signed out successfully'),
+  );
 
   @override
   Widget build(BuildContext context) {

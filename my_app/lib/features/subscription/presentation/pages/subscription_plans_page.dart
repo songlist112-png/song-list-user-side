@@ -1,13 +1,18 @@
 import 'dart:async';
 
+import 'package:flutter/cupertino.dart' show CupertinoActivityIndicator;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:timezone/data/latest.dart' as tz_data;
+import 'package:timezone/timezone.dart' as tz;
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../../../app/theme/app_colors.dart';
 import '../../../../core/constants/env.dart';
 import '../../domain/subscription_entitlement.dart';
 import '../providers/subscription_provider.dart';
+import '../providers/play_billing_provider.dart';
+import '../widgets/play_billing_actions.dart';
 
 typedef SubscriptionPortalLauncher = Future<bool> Function(Uri uri);
 
@@ -31,6 +36,11 @@ class _SubscriptionPlansPageState extends ConsumerState<SubscriptionPlansPage>
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    scheduleMicrotask(() {
+      if (mounted) {
+        unawaited(ref.read(subscriptionGateProvider.notifier).validate());
+      }
+    });
   }
 
   @override
@@ -47,6 +57,7 @@ class _SubscriptionPlansPageState extends ConsumerState<SubscriptionPlansPage>
   }
 
   Future<void> _openPortal() async {
+    if (usesPlayBilling) return;
     if (_isOpeningPortal) return;
     if (_portalUri.scheme != 'https' || !_portalUri.hasAuthority) {
       _showLaunchError();
@@ -76,9 +87,19 @@ class _SubscriptionPlansPageState extends ConsumerState<SubscriptionPlansPage>
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
     final gateState = ref.watch(subscriptionGateProvider);
+    final playState = usesPlayBilling ? ref.watch(playBillingProvider) : null;
+    final loadingLabel = switch (playState) {
+      _ when _isOpeningPortal => 'Opening billing portal',
+      _ when gateState.status == SubscriptionGateStatus.loading =>
+        'Checking subscription status',
+      PlayBillingState(loading: true) => 'Loading Google Play billing',
+      PlayBillingState(pending: true, message: null) =>
+        'Processing Google Play purchase',
+      _ => null,
+    };
     final membership = _MembershipView.from(gateState);
 
-    return Scaffold(
+    final plans = Scaffold(
       appBar: AppBar(
         title: const Text('Plans & Billing'),
         actions: [
@@ -120,17 +141,49 @@ class _SubscriptionPlansPageState extends ConsumerState<SubscriptionPlansPage>
                   const SizedBox(height: 20),
                   _MembershipStatusCard(membership: membership),
                   const SizedBox(height: 18),
-                  _PremiumPlanCard(
-                    isCurrentPlan: membership.isSubscribed,
-                    isOpeningPortal: _isOpeningPortal,
-                    onOpenPortal: _openPortal,
-                  ),
+                  if (usesPlayBilling)
+                    PlayBillingActions(
+                      hasActiveSubscription: membership.isSubscribed,
+                      canPurchase: gateState.canPurchase,
+                    )
+                  else
+                    _PremiumPlanCard(
+                      isCurrentPlan: membership.isSubscribed,
+                      onOpenPortal: _openPortal,
+                    ),
                 ],
               ),
             ),
           ),
         ),
       ),
+    );
+
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        Visibility(
+          visible: loadingLabel == null,
+          maintainState: true,
+          child: plans,
+        ),
+        if (loadingLabel != null)
+          ColoredBox(
+            color: Theme.of(context).scaffoldBackgroundColor,
+            child: SafeArea(
+              child: Center(
+                child: Semantics(
+                  label: loadingLabel,
+                  liveRegion: true,
+                  child: const CupertinoActivityIndicator(
+                    radius: 16,
+                    color: Colors.white,
+                  ),
+                ),
+              ),
+            ),
+          ),
+      ],
     );
   }
 }
@@ -209,17 +262,14 @@ class _MembershipStatusCard extends StatelessWidget {
 class _PremiumPlanCard extends StatelessWidget {
   const _PremiumPlanCard({
     required this.isCurrentPlan,
-    required this.isOpeningPortal,
     required this.onOpenPortal,
   });
 
   final bool isCurrentPlan;
-  final bool isOpeningPortal;
   final VoidCallback onOpenPortal;
 
   @override
   Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
     return Container(
       padding: const EdgeInsets.all(22),
       decoration: BoxDecoration(
@@ -284,7 +334,7 @@ class _PremiumPlanCard extends StatelessWidget {
           SizedBox(
             width: double.infinity,
             child: FilledButton.icon(
-              onPressed: isOpeningPortal ? null : onOpenPortal,
+              onPressed: onOpenPortal,
               style: FilledButton.styleFrom(
                 backgroundColor: Colors.white,
                 foregroundColor: AppColors.bgDark,
@@ -293,15 +343,7 @@ class _PremiumPlanCard extends StatelessWidget {
                   borderRadius: BorderRadius.circular(14),
                 ),
               ),
-              icon: isOpeningPortal
-                  ? SizedBox.square(
-                      dimension: 18,
-                      child: CircularProgressIndicator(
-                        strokeWidth: 2,
-                        color: colors.primary,
-                      ),
-                    )
-                  : const Icon(Icons.open_in_new_rounded),
+              icon: const Icon(Icons.open_in_new_rounded),
               label: Text(
                 isCurrentPlan ? 'Manage subscription' : 'View premium plans',
                 style: const TextStyle(fontWeight: FontWeight.w800),
@@ -350,16 +392,16 @@ class _MembershipView {
   const _MembershipView({
     required this.statusLabel,
     required this.planLabel,
-    required this.icon,
     required this.color,
     required this.isSubscribed,
+    this.icon,
     this.detail,
   });
 
   final String statusLabel;
   final String planLabel;
   final String? detail;
-  final IconData icon;
+  final IconData? icon;
   final Color color;
   final bool isSubscribed;
 
@@ -369,7 +411,6 @@ class _MembershipView {
       return const _MembershipView(
         statusLabel: 'Checking status',
         planLabel: 'Subscription verification in progress',
-        icon: Icons.hourglass_top_rounded,
         color: AppColors.accent,
         isSubscribed: false,
       );
@@ -418,10 +459,18 @@ class _MembershipView {
     );
   }
 
+  static final _easternTime = (() {
+    tz_data.initializeTimeZones();
+    return tz.getLocation('America/New_York');
+  })();
+
   static String? _accessDetail(SubscriptionEntitlement entitlement) {
     final expiration = entitlement.expiresAt;
     if (expiration == null) return null;
-    final local = expiration.toLocal();
+    final isTrial = entitlement.status == SubscriptionStatus.trial;
+    final date = isTrial
+        ? tz.TZDateTime.from(expiration, _easternTime)
+        : expiration.toLocal();
     const months = [
       'January',
       'February',
@@ -436,10 +485,10 @@ class _MembershipView {
       'November',
       'December',
     ];
-    final prefix = entitlement.status == SubscriptionStatus.trial
-        ? 'Trial ends'
-        : 'Access through';
-    return '$prefix ${months[local.month - 1]} ${local.day}, ${local.year}';
+    final formattedDate = '${months[date.month - 1]} ${date.day}, ${date.year}';
+    return isTrial
+        ? 'Trial ends $formattedDate ET'
+        : 'Access through $formattedDate';
   }
 
   static String? _activePlanDetail(SubscriptionEntitlement entitlement) {

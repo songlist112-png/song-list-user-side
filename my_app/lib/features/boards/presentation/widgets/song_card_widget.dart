@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../app/theme/app_colors.dart';
-import '../../../../core/widgets/app_chip.dart';
 import '../../../../shared/models/label.dart';
 import '../../../../shared/models/song.dart';
 import '../../../settings/domain/entities/user_preferences.dart';
@@ -16,12 +15,7 @@ class SongCardWidget extends StatelessWidget {
   final bool showArtist;
   final bool showBpm;
   final bool isExpanded;
-  final bool isReorderable;
-  final bool isViewMode;
-  final int? reorderIndex;
   final VoidCallback? onTap;
-  final VoidCallback? onMove;
-  final VoidCallback? onPersonalEdit;
   final List<Label> availableLabels;
 
   const SongCardWidget({
@@ -30,12 +24,7 @@ class SongCardWidget extends StatelessWidget {
     this.showArtist = true,
     this.showBpm = false,
     this.isExpanded = false,
-    this.isReorderable = false,
-    this.isViewMode = false,
-    this.reorderIndex,
     this.onTap,
-    this.onMove,
-    this.onPersonalEdit,
     this.availableLabels = const [],
   });
 
@@ -43,145 +32,127 @@ class SongCardWidget extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
     final metaStyle = TextStyle(fontSize: 12, color: colors.onSurfaceVariant);
-    final statusLabel = song.hasPersonalEdit
-        ? 'Edited'
-        : song.creatorType == SongCreatorType.admin
-        ? 'Library'
-        : null;
-    final statusColor = song.hasPersonalEdit
-        ? AppColors.personalEdit
-        : AppColors.accent;
-
-    final metaItems = <_MetaItem>[
-      if (song.key != null && song.key!.isNotEmpty)
+    final metaItems = [
+      if (song.keyDisplay.isNotEmpty)
         _MetaItem(song.keyDisplay, textDirection: TextDirection.ltr),
-      if (showArtist && song.artistName != null && song.artistName!.isNotEmpty)
+      if (showArtist && song.artistName?.isNotEmpty == true)
         _MetaItem(song.artistName!),
       if (showBpm && song.tempo != null)
         _MetaItem('${song.tempo} BPM', textDirection: TextDirection.ltr),
     ];
+    final labelChips = [
+      for (final label in availableLabels)
+        if (song.labels.contains(label.id)) _labelChip(label),
+    ];
+    final hasAttachments = song.attachments.isNotEmpty;
+    final borderRadius = BorderRadius.circular(10);
 
-    final labelChips = _getLabels()
-        .map(
-          (label) => AppChip(
-            label: label.name,
-            backgroundColor: label.color,
-            textColor: Colors.white,
-          ),
-        )
-        .toList(growable: false);
-
-    final hasInfo =
-        statusLabel != null ||
-        metaItems.isNotEmpty ||
-        song.attachments.isNotEmpty;
-
-    return GestureDetector(
-      onTap: onTap,
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 200),
-        width: double.infinity,
-        padding: const EdgeInsets.all(10),
-        decoration: BoxDecoration(
-          color: colors.surface,
-          borderRadius: BorderRadius.circular(10),
-          boxShadow: AppColors.shadowCard,
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            // Title + actions
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.center,
-              children: [
-                Expanded(
-                  child: Text(
-                    song.title,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      fontSize: 15,
-                      fontWeight: FontWeight.w600,
-                      color: colors.onSurface,
-                    ),
-                  ),
-                ),
-                if (onMove != null)
-                  IconButton(
-                    tooltip: 'Move song',
-                    onPressed: onMove,
-                    icon: Icon(
-                      Icons.drive_file_move_outlined,
-                      size: 20,
-                      color: colors.onSurfaceVariant,
-                    ),
-                  ),
-                if (onPersonalEdit != null)
-                  IconButton(
-                    tooltip: song.hasPersonalEdit
-                        ? 'Edit personal lyrics and notes'
-                        : 'Create personal lyrics and notes',
-                    onPressed: onPersonalEdit,
-                    icon: Icon(
-                      song.hasPersonalEdit
-                          ? Icons.edit_note
-                          : Icons.note_add_outlined,
-                      size: 20,
-                      color: song.hasPersonalEdit
-                          ? AppColors.personalEdit
-                          : AppColors.accent,
-                    ),
-                  ),
-                if (isReorderable) _DragHandle(reorderIndex: reorderIndex),
-              ],
-            ),
-
-            // Status badge + quiet metadata line
-            if (hasInfo) ...[
-              const SizedBox(height: 6),
-              Row(
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        borderRadius: borderRadius,
+        boxShadow: AppColors.shadowCard,
+      ),
+      child: Material(
+        color: colors.surface,
+        borderRadius: borderRadius,
+        clipBehavior: Clip.antiAlias,
+        child: Semantics(
+          expanded: onTap == null ? null : isExpanded,
+          child: InkWell(
+            onTap: onTap,
+            child: Container(
+              constraints: BoxConstraints(
+                minHeight: onTap == null ? 0 : kMinInteractiveDimension,
+              ),
+              padding: const EdgeInsets.all(10),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
                 children: [
-                  if (statusLabel != null) ...[
-                    _StatusPill(label: statusLabel, color: statusColor),
-                    if (metaItems.isNotEmpty || song.attachments.isNotEmpty)
-                      const SizedBox(width: 10),
-                  ],
-                  if (metaItems.isNotEmpty) ...[
-                    Expanded(
-                      child: Text.rich(
-                        TextSpan(
-                          style: metaStyle,
-                          children: _joinMeta(metaItems, metaStyle),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          song.title,
+                          style: TextStyle(
+                            fontSize: 15,
+                            fontWeight: FontWeight.w600,
+                            color: colors.onSurface,
+                          ),
                         ),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
                       ),
+                      if (onTap != null) ...[
+                        const SizedBox(width: 4),
+                        Icon(
+                          isExpanded ? Icons.expand_less : Icons.expand_more,
+                          size: 18,
+                          color: colors.onSurfaceVariant,
+                        ),
+                      ],
+                    ],
+                  ),
+                  if (song.hasPersonalEdit ||
+                      metaItems.isNotEmpty ||
+                      hasAttachments) ...[
+                    const SizedBox(height: 6),
+                    Row(
+                      children: [
+                        if (song.hasPersonalEdit) ...[
+                          const _StatusPill(
+                            label: 'Edited',
+                            color: AppColors.personalEdit,
+                          ),
+                          if (metaItems.isNotEmpty || hasAttachments)
+                            const SizedBox(width: 10),
+                        ],
+                        if (metaItems.isNotEmpty)
+                          Expanded(
+                            child: Text.rich(
+                              TextSpan(
+                                style: metaStyle,
+                                children: _joinMeta(metaItems, metaStyle),
+                              ),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
+                        if (hasAttachments) ...[
+                          const SizedBox(width: 8),
+                          _AttachmentCount(count: song.attachments.length),
+                        ],
+                      ],
                     ),
                   ],
-                  if (song.attachments.isNotEmpty) ...[
-                    const SizedBox(width: 8),
-                    _AttachmentCount(count: song.attachments.length),
+                  if (labelChips.isNotEmpty) ...[
+                    const SizedBox(height: 8),
+                    Wrap(spacing: 4, runSpacing: 4, children: labelChips),
                   ],
+                  if (isExpanded && song.displayedLyrics?.isNotEmpty == true)
+                    _LyricsSection(song: song),
                 ],
               ),
-            ],
-
-            // Colored label chips
-            if (labelChips.isNotEmpty) ...[
-              const SizedBox(height: 8),
-              Wrap(spacing: 4, runSpacing: 4, children: labelChips),
-            ],
-
-            // Lyrics section (expanded)
-            if (isExpanded && song.displayedLyrics != null) ...[
-              _LyricsSection(song: song, isViewMode: isViewMode),
-            ],
-          ],
+            ),
+          ),
         ),
       ),
     );
   }
+
+  Widget _labelChip(Label label) => Container(
+    decoration: BoxDecoration(
+      color: label.color,
+      borderRadius: BorderRadius.circular(4),
+    ),
+    padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+    child: Text(
+      label.name,
+      style: const TextStyle(
+        color: Colors.white,
+        fontSize: 11,
+        fontWeight: FontWeight.w500,
+      ),
+    ),
+  );
 
   List<InlineSpan> _joinMeta(List<_MetaItem> items, TextStyle style) {
     final spans = <InlineSpan>[];
@@ -212,20 +183,6 @@ class SongCardWidget extends StatelessWidget {
       );
     }
     return spans;
-  }
-
-  List<Label> _getLabels() {
-    // Look up full Label objects from availableLabels by matching IDs
-    return song.labels
-        .map((labelId) {
-          try {
-            return availableLabels.firstWhere((label) => label.id == labelId);
-          } catch (e) {
-            return null;
-          }
-        })
-        .whereType<Label>()
-        .toList();
   }
 }
 
@@ -314,10 +271,9 @@ class _AttachmentCount extends StatelessWidget {
 }
 
 class _LyricsSection extends ConsumerStatefulWidget {
-  const _LyricsSection({required this.song, required this.isViewMode});
+  const _LyricsSection({required this.song});
 
   final Song song;
-  final bool isViewMode;
 
   @override
   ConsumerState<_LyricsSection> createState() => _LyricsSectionState();
@@ -364,39 +320,16 @@ class _LyricsSectionState extends ConsumerState<_LyricsSection> {
       children: [
         const SizedBox(height: 12),
         Divider(color: colors.outline, height: 1),
-        const SizedBox(height: 12),
-        Row(
-          children: [
-            // Icon(
-            //   Icons.lyrics,
-            //   size: 14,
-            //   color: hasPersonalEdit
-            //       ? AppColors.personalEdit
-            //       : colors.onSurfaceVariant,
-            // ),
-            const SizedBox(width: 6),
-            // Text(
-            //   hasPersonalEdit ? 'Personal lyrics & notes' : 'Lyrics',
-            //   style: TextStyle(
-            //     fontSize: 12,
-            //     fontWeight: FontWeight.w600,R
-            //     color: hasPersonalEdit
-            //         ? AppColors.personalEdit
-            //         : colors.onSurfaceVariant,
-            //   ),
-            // ),
-            const Spacer(),
-            if (widget.isViewMode)
-              TextZoomControl(
-                scale: scale,
-                minScale: UserPreferences.minLyricsFontScale,
-                maxScale: UserPreferences.maxLyricsFontScale,
-                onZoomIn: _zoomIn,
-                onZoomOut: _zoomOut,
-              ),
-          ],
+        Align(
+          alignment: AlignmentDirectional.centerEnd,
+          child: TextZoomControl(
+            scale: scale,
+            minScale: UserPreferences.minLyricsFontScale,
+            maxScale: UserPreferences.maxLyricsFontScale,
+            onZoomIn: _zoomIn,
+            onZoomOut: _zoomOut,
+          ),
         ),
-        const SizedBox(height: 8),
         ProtectedLyricsText(
           child: hasPersonalEdit
               ? PersonalLyricsText(
@@ -410,35 +343,6 @@ class _LyricsSectionState extends ConsumerState<_LyricsSection> {
                 ),
         ),
       ],
-    );
-  }
-}
-
-class _DragHandle extends StatelessWidget {
-  const _DragHandle({required this.reorderIndex});
-
-  final int? reorderIndex;
-
-  @override
-  Widget build(BuildContext context) {
-    final icon = Icon(
-      Icons.drag_indicator,
-      size: 20,
-      color: Theme.of(context).colorScheme.onSurfaceVariant,
-    );
-    final index = reorderIndex;
-    return Padding(
-      padding: const EdgeInsets.only(left: 8),
-      child: index == null
-          ? icon
-          : ReorderableDragStartListener(
-              index: index,
-              child: SizedBox(
-                width: 40,
-                height: 40,
-                child: Center(child: icon),
-              ),
-            ),
     );
   }
 }

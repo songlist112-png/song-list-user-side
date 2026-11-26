@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../auth/presentation/controllers/auth_controller.dart';
+import '../../../auth/presentation/widgets/sign_out_loading.dart';
 import '../../../profile/providers/current_profile_provider.dart';
 import '../providers/settings_provider.dart';
 
@@ -14,8 +15,6 @@ class SettingsPage extends ConsumerStatefulWidget {
 }
 
 class _SettingsPageState extends ConsumerState<SettingsPage> {
-  bool _isSigningOut = false;
-
   @override
   Widget build(BuildContext context) {
     final settings = ref.watch(settingsProvider);
@@ -39,24 +38,6 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
         data: (preferences) => ListView(
           padding: const EdgeInsets.all(20),
           children: [
-            const _SectionTitle('APPEARANCE'),
-            const SizedBox(height: 10),
-            Card(
-              clipBehavior: Clip.antiAlias,
-              child: SwitchListTile.adaptive(
-                secondary: const Icon(Icons.dark_mode_outlined),
-                title: const Text('Dark Mode'),
-                subtitle: const Text('Use dark colors throughout the app'),
-                value: preferences.darkMode,
-                onChanged: (enabled) => _updatePreference(
-                  () => ref
-                      .read(settingsProvider.notifier)
-                      .updateDarkMode(enabled),
-                  'Dark Mode',
-                ),
-              ),
-            ),
-            const SizedBox(height: 24),
             const _SectionTitle('BOARD DISPLAY'),
             const SizedBox(height: 10),
             Card(
@@ -110,15 +91,30 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
               ),
             ),
             const SizedBox(height: 12),
+            ListTile(
+              leading: const Icon(Icons.payment_rounded),
+              title: const Text('Plans & Billing'),
+              onTap: () => context.push('/subscription'),
+            ),
+            ListTile(
+              leading: const Icon(Icons.privacy_tip_outlined),
+              title: const Text('Privacy Policy'),
+              onTap: () => context.push('/privacy'),
+            ),
+            ListTile(
+              leading: const Icon(Icons.description_outlined),
+              title: const Text('Terms of Service'),
+              onTap: () => context.push('/terms'),
+            ),
+            ListTile(
+              leading: const Icon(Icons.delete_outline),
+              title: const Text('Request account deletion'),
+              onTap: () => context.push('/account/delete'),
+            ),
             OutlinedButton.icon(
-              onPressed: _isSigningOut ? null : _signOut,
-              icon: _isSigningOut
-                  ? const SizedBox.square(
-                      dimension: 18,
-                      child: CircularProgressIndicator(strokeWidth: 2),
-                    )
-                  : const Icon(Icons.logout_rounded),
-              label: Text(_isSigningOut ? 'Logging out...' : 'Log Out'),
+              onPressed: _signOut,
+              icon: const Icon(Icons.logout_rounded),
+              label: const Text('Log Out'),
               style: OutlinedButton.styleFrom(
                 foregroundColor: Theme.of(context).colorScheme.error,
                 minimumSize: const Size.fromHeight(48),
@@ -144,19 +140,8 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
     }
   }
 
-  Future<void> _signOut() async {
-    setState(() => _isSigningOut = true);
-    try {
-      await ref.read(authControllerProvider).signOut();
-      if (mounted) context.go('/login');
-    } catch (_) {
-      if (!mounted) return;
-      setState(() => _isSigningOut = false);
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Could not log out. Please try again.')),
-      );
-    }
-  }
+  Future<void> _signOut() =>
+      signOutWithLoading(context, ref.read(authControllerProvider));
 }
 
 class _SectionTitle extends StatelessWidget {
@@ -196,6 +181,14 @@ class _LoadError extends StatelessWidget {
             FilledButton.tonal(
               onPressed: onRetry,
               child: const Text('Try again'),
+            ),
+            TextButton(
+              onPressed: () => context.push('/account/delete'),
+              child: const Text('Request account deletion'),
+            ),
+            TextButton(
+              onPressed: () => context.push('/privacy'),
+              child: const Text('Privacy Policy'),
             ),
           ],
         ),

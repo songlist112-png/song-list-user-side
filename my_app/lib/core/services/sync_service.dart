@@ -17,14 +17,17 @@ import '../../database/remote/datasources/profile_remote_datasource.dart';
 import '../../database/remote/datasources/song_remote_datasource.dart';
 import '../../features/boards/data/board_codec.dart';
 import '../../features/settings/data/settings_sync_coordinator.dart';
+import '../../features/settings/data/datasources/remote_settings_datasource.dart';
 import '../../features/songs/domain/personal_song_edit_conflict_resolver.dart';
 import '../../features/support/sync/support_sync_coordinator.dart';
+import '../../features/support/sync/support_remote_data_source.dart';
 import '../../shared/models/song_attachment.dart';
 import '../../shared/models/song_list.dart';
 import 'board_sync_cache.dart';
 import 'song_arrangement_confirmation.dart';
 import 'sync_queue_authorization_policy.dart';
 import 'sync_queue_batch_processor.dart';
+import 'sync_session.dart';
 
 final syncServiceProvider = Provider<SyncService>(
   (_) => throw StateError('SyncService provider was not initialized'),
@@ -70,8 +73,48 @@ class SyncStatus {
   int get progressPercent => ((progress ?? 0).clamp(0, 1) * 100).round();
 }
 
+class _SyncRun {
+  _SyncRun({
+    required this.isar,
+    required this.session,
+    this.remoteOverride,
+    this.profileRemoteOverride,
+    this.supportOverride,
+    this.settingsOverride,
+  });
+
+  final Isar isar;
+  final SyncSession session;
+  final SyncRemoteDataSource? remoteOverride;
+  final ProfileRemoteDataSource? profileRemoteOverride;
+  final SupportSyncCoordinator? supportOverride;
+  final SettingsSyncCoordinator? settingsOverride;
+  SupabaseClient? _client;
+  SupabaseClient get client => _client ??= session.createClient();
+
+  late final remote = remoteOverride ?? SyncRemoteDataSource(client: client);
+  late final profileRemote =
+      profileRemoteOverride ?? ProfileRemoteDataSource(client: client);
+  late final support =
+      supportOverride ??
+      SupportSyncCoordinator(
+        isar: isar,
+        remote: SupportRemoteDataSource(client: client),
+        checkCurrent: session.checkCurrent,
+      );
+  late final settings =
+      settingsOverride ??
+      SettingsSyncCoordinator(
+        isar: isar,
+        remote: RemoteSettingsDataSource(client: client),
+        checkCurrent: session.checkCurrent,
+      );
+
+  Future<void> dispose() async => _client?.dispose();
+}
+
 class SyncService {
-  static const syncVersion = 2;
+  static const syncVersion = 3;
   static const initialSongBatchSize = 500;
 
   SyncService({
@@ -81,20 +124,31 @@ class SyncService {
     SupportSyncCoordinator? supportSync,
     SettingsSyncCoordinator? settingsSync,
     Connectivity? connectivity,
+    Session? Function()? currentSession,
   }) : // Isar stays private; public constructor keeps conventional `isar` name.
        // ignore: prefer_initializing_formals
        _isar = isar,
-       _remote = remote ?? SyncRemoteDataSource(),
-       _profileRemote = profileRemote ?? ProfileRemoteDataSource(),
-       _supportSync = supportSync ?? SupportSyncCoordinator(isar: isar),
-       _settingsSync = settingsSync ?? SettingsSyncCoordinator(isar: isar),
+       _currentSession =
+           currentSession ??
+           (() => Supabase.instance.client.auth.currentSession),
+       // ignore: prefer_initializing_formals
+       _remote = remote,
+       // ignore: prefer_initializing_formals
+       _profileRemote = profileRemote,
+       // ignore: prefer_initializing_formals
+       _supportSync = supportSync,
+       // ignore: prefer_initializing_formals
+       _settingsSync = settingsSync,
        _connectivity = connectivity ?? Connectivity();
 
   final Isar _isar;
-  final SyncRemoteDataSource _remote;
-  final ProfileRemoteDataSource _profileRemote;
-  final SupportSyncCoordinator _supportSync;
-  final SettingsSyncCoordinator _settingsSync;
+  final Session? Function() _currentSession;
+  final SyncRemoteDataSource? _remote;
+  final ProfileRemoteDataSource? _profileRemote;
+  final SupportSyncCoordinator? _supportSync;
+  final SettingsSyncCoordinator? _settingsSync;
+  _SyncRun? _run;
+  _SyncRun get _activeRun => _run!..session.checkCurrent();
   final Connectivity _connectivity;
   StreamSubscription<List<ConnectivityResult>>? _connectivitySubscription;
   StreamSubscription<AuthState>? _authSubscription;
@@ -153,8 +207,8 @@ class SyncService {
   }
 
   Future<void> synchronize() async {
-    final user = Supabase.instance.client.auth.currentUser;
-    if (user == null) {
+    final session = _currentSession();
+    if (session == null) {
       _setStatus(const SyncStatus.idle());
       return;
     }
@@ -163,7 +217,16 @@ class SyncService {
       return;
     }
     _running = true;
+    final user = session.user;
     final userId = user.id;
+    final run = _run = _SyncRun(
+      isar: _isar,
+      session: SyncSession(session, _currentSession),
+      remoteOverride: _remote,
+      profileRemoteOverride: _profileRemote,
+      supportOverride: _supportSync,
+      settingsOverride: _settingsSync,
+    );
     var isInitialSync = true;
     try {
       await _ensureAuthProfile(user);
@@ -202,42 +265,47 @@ class SyncService {
       var pending = await _pendingFor(userId);
       // Capture watermark before reads so changes racing this pull remain
       // strictly newer and are collected by the next incremental sync.
-      final serverWatermark = await _remote.serverTime();
+      final serverWatermark = await _activeRun.remote.serverTime();
+      run.session.checkCurrent();
       await _syncProfile(userId);
       var completedWatermark = serverWatermark;
-      final remoteEdits = await _remote.fetchPersonalSongEdits(
+      final remoteEdits = await _activeRun.remote.fetchPersonalSongEdits(
         since: metadata.lastSync,
       );
+      run.session.checkCurrent();
       await _mergePersonalSongEdits(userId, remoteEdits, pending);
-      await _supportSync.pull(userId);
-      await _settingsSync.pull(userId);
+      await _activeRun.support.pull(userId);
+      await _activeRun.settings.pull(userId);
       pending = await _pendingFor(userId);
 
       // Required conflict invariant: remote state is fetched before any upload.
       final remoteChanged =
           metadata.lastSync == null ||
           pending.isNotEmpty ||
-          await _remote.hasChangesSince(metadata.lastSync!);
+          await _activeRun.remote.hasChangesSince(metadata.lastSync!);
+      run.session.checkCurrent();
       if (remoteChanged) {
         completedWatermark = await _pullBoardChanges(
           userId,
           metadata,
           serverWatermark,
         );
+        if (pending.isNotEmpty) pending = await _pendingFor(userId);
       }
       if (pending.isNotEmpty) {
         pending = await _discardConfirmedArrangements(pending);
         final applied = await _applyPending(pending);
+        run.session.checkCurrent();
         // Arrangement RPCs are atomic and raise when validation, ownership, or
         // persistence fails. A second read is not a safe acknowledgement: it
         // can observe a superseding rapid edit and reject an upload that
         // already committed successfully.
         await _deleteQueueItems(applied.map((item) => item.id).toSet());
-        await _supportSync.pull(userId);
-        await _settingsSync.pull(userId);
+        await _activeRun.support.pull(userId);
+        await _activeRun.settings.pull(userId);
         await _mergePersonalSongEdits(
           userId,
-          await _remote.fetchPersonalSongEdits(),
+          await _activeRun.remote.fetchPersonalSongEdits(),
           await _pendingFor(userId),
         );
         final remaining = await _pendingFor(userId);
@@ -252,6 +320,7 @@ class SyncService {
         ..lastSync = metadata.initialSyncComplete ? completedWatermark : null
         ..lastSuccessAt = DateTime.now().toUtc()
         ..lastError = null;
+      run.session.checkCurrent();
       await _isar.writeTxn(() => _isar.syncMetadatas.put(metadata));
       _setStatus(
         SyncStatus(
@@ -262,6 +331,8 @@ class SyncService {
           totalSongs: metadata.initialSongTotal,
         ),
       );
+    } on SyncAccountChanged {
+      _setStatus(const SyncStatus.idle());
     } catch (error, stackTrace) {
       _setStatus(
         SyncStatus(
@@ -278,6 +349,8 @@ class SyncService {
         ..lastError = error.toString();
       await _isar.writeTxn(() => _isar.syncMetadatas.put(metadata));
     } finally {
+      _run = null;
+      await run.dispose();
       _running = false;
       if (_rerunRequested) {
         _rerunRequested = false;
@@ -363,6 +436,7 @@ class SyncService {
     List<Map<String, dynamic>> rows,
     List<SyncQueue> pending,
   ) async {
+    _activeRun.session.checkCurrent();
     final pendingBySong = <String, List<SyncQueue>>{};
     for (final item in pending.where(
       (item) => item.entityType == 'user_song_edits',
@@ -398,12 +472,15 @@ class SyncService {
         ..serverUpdatedAt = DateTime.parse(row['updated_at'] as String).toUtc()
         ..deleted = row['deleted'] as bool? ?? false;
       await _isar.writeTxn(() async {
+        _activeRun.session.checkCurrent();
         await _isar.personalSongEditRecords.put(record);
         if (queued.isNotEmpty) {
+          _activeRun.session.checkCurrent();
           await _isar.syncQueues.deleteAll(
             queued.map((item) => item.id).toList(growable: false),
           );
         }
+        _activeRun.session.checkCurrent();
       });
     }
   }
@@ -437,13 +514,21 @@ class SyncService {
     final upperBound = isInitial
         ? metadata.initialSyncUpperBound ?? serverWatermark
         : serverWatermark;
-    final cache = BoardSyncCache(isar: _isar, userId: userId);
+    final cache = BoardSyncCache(
+      isar: _isar,
+      userId: userId,
+      checkCurrent: _activeRun.session.checkCurrent,
+    );
     final isResumingInitialPage =
         isInitial && metadata.songCursorUpdatedAt != null;
-    final structure = await _remote.fetchStructureDelta(
+    final structure = await _activeRun.remote.fetchStructureDelta(
       since: isInitial ? null : metadata.lastSync,
       until: upperBound,
     );
+    _activeRun.session.checkCurrent();
+    if (!structure.currentUserIsAdmin) {
+      await _archiveLegacySongWrites(userId);
+    }
     await cache.applyStructure(
       structure,
       isInitial: isInitial && !isResumingInitialPage,
@@ -473,25 +558,27 @@ class SyncService {
   }) async {
     if (isInitial && metadata.initialSongTotal == null) {
       try {
-        metadata.initialSongTotal = await _remote.fetchVisibleSongCount(
-          until: upperBound,
-        );
+        metadata.initialSongTotal = await _activeRun.remote
+            .fetchVisibleSongCount(until: upperBound);
+        _activeRun.session.checkCurrent();
         await _isar.writeTxn(() => _isar.syncMetadatas.put(metadata));
         _emitInitialProgress(metadata);
       } on Exception catch (error) {
+        if (error is SyncAccountChanged) rethrow;
         debugPrint(
           'Initial song count unavailable; using page progress: $error',
         );
       }
     }
     while (true) {
-      final page = await _remote.fetchSongPage(
+      final page = await _activeRun.remote.fetchSongPage(
         since: isInitial ? null : metadata.lastSync,
         until: upperBound,
         cursorUpdatedAt: metadata.songCursorUpdatedAt,
         cursorId: metadata.songCursorId,
         pageSize: initialSongBatchSize,
       );
+      _activeRun.session.checkCurrent();
       if (isInitial && page.totalCount != null) {
         metadata.initialSongTotal = page.totalCount;
       }
@@ -547,7 +634,11 @@ class SyncService {
   ) async {
     final confirmation = SongArrangementConfirmation.from(pending);
     if (confirmation.isEmpty) return pending;
-    final orders = await _remote.fetchOwnedSongOrders(confirmation.columnIds);
+    final orders = await _activeRun.remote.fetchOwnedSongOrders(
+      confirmation.columnIds,
+      userId: _activeRun.session.session.user.id,
+    );
+    _activeRun.session.checkCurrent();
     if (!confirmation.matchesOrders(orders)) return pending;
     await _deleteQueueItems(confirmation.queueIds);
     return pending
@@ -561,6 +652,7 @@ class SyncService {
       apply: _applyPendingItem,
       onDeferred: _scheduleRetry,
       onFailure: (item, error, stackTrace) async {
+        _activeRun.session.checkCurrent();
         debugPrint(
           'Sync upload failed for ${item.entityType}/${item.entityId}: $error',
         );
@@ -571,13 +663,43 @@ class SyncService {
   }
 
   Future<void> _applyPendingItem(SyncQueue item) async {
-    if (_supportSync.handles(item)) {
-      await _supportSync.apply(item);
-    } else if (_settingsSync.handles(item)) {
-      await _settingsSync.apply(item);
-    } else {
-      await _remote.apply(item);
+    if (item.userId != _activeRun.session.session.user.id) {
+      throw const SyncAccountChanged();
     }
+    if (_activeRun.support.handles(item)) {
+      await _activeRun.support.apply(item);
+    } else if (_activeRun.settings.handles(item)) {
+      await _activeRun.settings.apply(item);
+    } else {
+      await _activeRun.remote.apply(item);
+    }
+    _activeRun.session.checkCurrent();
+  }
+
+  Future<void> _archiveLegacySongWrites(String userId) async {
+    final writes = await _isar.syncQueues
+        .filter()
+        .userIdEqualTo(userId)
+        .statusEqualTo('pending')
+        .group(
+          (query) => query
+              .entityTypeEqualTo('songs')
+              .or()
+              .entityTypeEqualTo('user_song_edits'),
+        )
+        .findAll();
+    if (writes.isEmpty) return;
+    for (final item in writes) {
+      item
+        ..status = 'archived'
+        ..lastError = 'Song editing is restricted to administrators.'
+        ..nextAttemptAt = null;
+    }
+    await _isar.writeTxn(() async {
+      _activeRun.session.checkCurrent();
+      await _isar.syncQueues.putAll(writes);
+      _activeRun.session.checkCurrent();
+    });
   }
 
   Future<List<SyncQueue>> _pendingFor(String userId) async {
@@ -605,7 +727,9 @@ class SyncService {
       userId: userId,
       boards: rows.map((row) => BoardCodec.decode(row.document)).toList(),
     );
-    final unauthorized = items.where(policy.rejects).toList();
+    final unauthorized = items
+        .where((item) => item.status != 'archived' && policy.rejects(item))
+        .toList();
     if (unauthorized.isEmpty) return;
     await _isar.writeTxn(
       () => _isar.syncQueues.deleteAll(
@@ -659,7 +783,11 @@ class SyncService {
       ..lastLoginAt = _parseDate(user.lastSignInAt)
       ..createdAt = _parseDate(user.createdAt) ?? now
       ..updatedAt = _parseDate(user.updatedAt) ?? now;
-    await _isar.writeTxn(() => _isar.profiles.put(profile));
+    await _isar.writeTxn(() async {
+      _activeRun.session.checkCurrent();
+      await _isar.profiles.put(profile);
+      _activeRun.session.checkCurrent();
+    });
   }
 
   static String? _firstMetadataValue(
@@ -674,7 +802,8 @@ class SyncService {
   }
 
   Future<void> _syncProfile(String userId) async {
-    final row = await _profileRemote.fetchCurrent(userId);
+    final row = await _activeRun.profileRemote.fetchCurrent(userId);
+    _activeRun.session.checkCurrent();
     if (row == null) return;
 
     final existing = await _isar.profiles
@@ -722,7 +851,11 @@ class SyncService {
       ..createdAt = createdAt
       ..updatedAt = updatedAt
       ..syncedAt = DateTime.now().toUtc();
-    await _isar.writeTxn(() => _isar.profiles.put(profile));
+    await _isar.writeTxn(() async {
+      _activeRun.session.checkCurrent();
+      await _isar.profiles.put(profile);
+      _activeRun.session.checkCurrent();
+    });
   }
 
   static DateTime? _parseDate(Object? value) {
@@ -732,7 +865,11 @@ class SyncService {
 
   Future<void> _deleteQueueItems(Set<int> ids) async {
     if (ids.isEmpty) return;
-    await _isar.writeTxn(() => _isar.syncQueues.deleteAll(ids.toList()));
+    await _isar.writeTxn(() async {
+      _activeRun.session.checkCurrent();
+      await _isar.syncQueues.deleteAll(ids.toList());
+      _activeRun.session.checkCurrent();
+    });
   }
 
   Future<void> _recordRetry(SyncQueue item, Object error) async {
@@ -889,7 +1026,9 @@ class SyncService {
 
     late final Uint8List bytes;
     try {
-      bytes = await _remote.downloadAttachment(storagePath);
+      bytes = await (_remote ?? SyncRemoteDataSource()).downloadAttachment(
+        storagePath,
+      );
     } on StorageException catch (error) {
       if (!_isMissingStorageObject(error)) rethrow;
       throw FileSystemException(

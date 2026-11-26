@@ -12,6 +12,7 @@ import '../../features/support/presentation/pages/ticket_details_page.dart';
 import '../../features/subscription/presentation/pages/subscription_plans_page.dart';
 import '../../features/subscription/presentation/widgets/subscription_gate.dart';
 import '../../features/sync/presentation/widgets/initial_sync_gate.dart';
+import '../../features/account/presentation/pages/account_deletion_page.dart';
 
 GoRouter createAppRouter({String initialLocation = '/'}) => GoRouter(
   initialLocation: initialLocation,
@@ -47,6 +48,18 @@ GoRouter createAppRouter({String initialLocation = '/'}) => GoRouter(
         sections: privacyPolicySections(),
       ),
     ),
+    GoRoute(
+      path: '/subscription',
+      builder: (context, state) => const SubscriptionPlansPage(),
+    ),
+    GoRoute(
+      path: '/settings',
+      builder: (context, state) => const SettingsPage(),
+    ),
+    GoRoute(
+      path: '/account/delete',
+      builder: (context, state) => const AccountDeletionPage(),
+    ),
     ShellRoute(
       builder: (context, state, child) =>
           InitialSyncGate(child: SubscriptionGate(child: child)),
@@ -65,14 +78,6 @@ GoRouter createAppRouter({String initialLocation = '/'}) => GoRouter(
                   state.uri.queryParameters['restored'] == 'true',
             );
           },
-        ),
-        GoRoute(
-          path: '/subscription',
-          builder: (context, state) => const SubscriptionPlansPage(),
-        ),
-        GoRoute(
-          path: '/settings',
-          builder: (context, state) => const SettingsPage(),
         ),
       ],
     ),

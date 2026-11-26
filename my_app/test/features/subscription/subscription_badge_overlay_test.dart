@@ -2,6 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lottie/lottie.dart';
+import 'package:in_app_purchase/in_app_purchase.dart';
+import 'package:mocktail/mocktail.dart';
+import 'package:my_app/features/subscription/presentation/providers/play_billing_provider.dart';
 import 'package:my_app/features/subscription/domain/subscription_entitlement.dart';
 import 'package:my_app/features/subscription/domain/subscription_repository.dart';
 import 'package:my_app/features/subscription/presentation/providers/subscription_provider.dart';
@@ -20,6 +23,8 @@ class _EntitledRepository implements SubscriptionRepository {
   Future<SubscriptionEntitlement> validate(String userId) async => entitlement;
 }
 
+class _Store extends Mock implements InAppPurchase {}
+
 void main() {
   final now = DateTime(2026, 8, 29, 12);
   final entitlement = SubscriptionEntitlement(
@@ -35,6 +40,8 @@ void main() {
     bool visible = true,
     bool validateEntitlement = true,
   }) async {
+    final store = _Store();
+    when(() => store.purchaseStream).thenAnswer((_) => const Stream.empty());
     final controller = SubscriptionGateController(
       _EntitledRepository(entitlement),
       () => 'user-1',
@@ -43,7 +50,18 @@ void main() {
     if (visible && validateEntitlement) await controller.validate();
     await tester.pumpWidget(
       ProviderScope(
-        overrides: [subscriptionGateProvider.overrideWith((ref) => controller)],
+        overrides: [
+          subscriptionGateProvider.overrideWith((ref) => controller),
+          playBillingProvider.overrideWith(
+            (ref) => PlayBillingController(
+              store: store,
+              productIds: {},
+              userId: () => 'user-1',
+              verify: (_) async => false,
+              onVerified: () async {},
+            ),
+          ),
+        ],
         child: MaterialApp(
           home: TickerMode(
             enabled: false,

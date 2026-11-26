@@ -1,3 +1,6 @@
+import 'dart:async';
+
+import 'package:flutter/cupertino.dart' show CupertinoActivityIndicator;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -10,6 +13,7 @@ import 'package:my_app/features/settings/domain/entities/user_preferences.dart';
 import 'package:my_app/features/settings/domain/repositories/settings_repository.dart';
 import 'package:my_app/features/settings/presentation/pages/settings_page.dart';
 import 'package:my_app/features/settings/presentation/providers/settings_provider.dart';
+import 'package:supabase_flutter/supabase_flutter.dart' show Session;
 
 class _SettingsRepository implements SettingsRepository {
   UserPreferences preferences = const UserPreferences();
@@ -26,6 +30,8 @@ class _SettingsRepository implements SettingsRepository {
 
 class _MockAuthController extends Mock implements AuthController {}
 
+class _MockSession extends Mock implements Session {}
+
 void main() {
   testWidgets('shows account and persists all display toggles', (tester) async {
     final repository = _SettingsRepository();
@@ -36,7 +42,7 @@ void main() {
 
     expect(find.text('Taylor Singer'), findsOneWidget);
     expect(find.text('taylor@example.com'), findsOneWidget);
-    expect(find.text('Dark Mode'), findsOneWidget);
+    expect(find.text('Dark Mode'), findsNothing);
     expect(find.text('View Mode'), findsOneWidget);
     expect(find.text('Wide Song Columns'), findsOneWidget);
 
@@ -49,24 +55,90 @@ void main() {
     expect(repository.preferences.wideSongColumns, isTrue);
   });
 
-  testWidgets('Log Out signs out and opens login', (tester) async {
+  testWidgets('Log Out shows a full-screen spinner until login opens', (
+    tester,
+  ) async {
     final repository = _SettingsRepository();
     final auth = _MockAuthController();
     when(() => auth.currentUser).thenReturn(null);
-    when(auth.signOut).thenAnswer((_) async {});
+    final pending = Completer<void>();
+    when(auth.signOut).thenAnswer((_) => pending.future);
 
     await _pumpSettings(tester, repository: repository, auth: auth);
-    await tester.scrollUntilVisible(
-      find.text('Log Out'),
-      200,
-      scrollable: find.byType(Scrollable).first,
+    await _tapLogOut(tester);
+
+    final spinner = find.byType(CupertinoActivityIndicator);
+    expect(spinner, findsOneWidget);
+    expect(
+      tester.widget<CupertinoActivityIndicator>(spinner).color,
+      Colors.white,
     );
-    await tester.tap(find.text('Log Out'));
+    expect(tester.getCenter(spinner), const Offset(400, 300));
+    expect(find.text('Settings'), findsOneWidget);
+    expect(find.text('Log Out').hitTestable(), findsNothing);
+    expect(
+      find.byWidgetPredicate(
+        (widget) => widget is ModalBarrier && widget.color == Colors.black54,
+      ),
+      findsOneWidget,
+    );
+    await tester.binding.handlePopRoute();
+    await tester.pump();
+    expect(spinner, findsOneWidget);
+
+    pending.complete();
     await tester.pumpAndSettle();
 
     verify(auth.signOut).called(1);
+    expect(spinner, findsNothing);
     expect(find.text('Login page'), findsOneWidget);
   });
+
+  testWidgets('failed logout restores settings with a retry message', (
+    tester,
+  ) async {
+    final auth = _MockAuthController();
+    when(() => auth.currentUser).thenReturn(null);
+    when(() => auth.currentSession).thenReturn(_MockSession());
+    final pending = Completer<void>();
+    when(auth.signOut).thenAnswer((_) => pending.future);
+
+    await _pumpSettings(tester, repository: _SettingsRepository(), auth: auth);
+    await _tapLogOut(tester);
+
+    pending.completeError(StateError('sign-out failed'));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(CupertinoActivityIndicator), findsNothing);
+    expect(find.text('Log Out'), findsOneWidget);
+    expect(find.text('Could not log out. Please try again.'), findsOneWidget);
+  });
+
+  testWidgets('failed server logout opens login if local session was cleared', (
+    tester,
+  ) async {
+    final auth = _MockAuthController();
+    when(() => auth.currentUser).thenReturn(null);
+    when(() => auth.currentSession).thenReturn(null);
+    when(auth.signOut).thenAnswer((_) async => throw StateError('offline'));
+
+    await _pumpSettings(tester, repository: _SettingsRepository(), auth: auth);
+    await _tapLogOut(tester);
+    await tester.pumpAndSettle();
+
+    expect(find.byType(CupertinoActivityIndicator), findsNothing);
+    expect(find.text('Login page'), findsOneWidget);
+  });
+}
+
+Future<void> _tapLogOut(WidgetTester tester) async {
+  await tester.scrollUntilVisible(
+    find.text('Log Out'),
+    200,
+    scrollable: find.byType(Scrollable).first,
+  );
+  await tester.tap(find.text('Log Out'));
+  await tester.pump();
 }
 
 Future<void> _pumpSettings(

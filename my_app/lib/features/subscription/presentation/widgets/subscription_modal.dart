@@ -2,6 +2,8 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
+import 'package:go_router/go_router.dart';
+import '../providers/play_billing_provider.dart';
 
 import '../../../../core/constants/env.dart';
 
@@ -27,6 +29,10 @@ class _SubscriptionModalState extends State<SubscriptionModal> {
   bool _isOpening = false;
 
   Future<void> _subscribe() async {
+    if (usesPlayBilling) {
+      context.push('/subscription');
+      return;
+    }
     setState(() => _isOpening = true);
     try {
       final opened = await launchUrl(
@@ -67,58 +73,68 @@ class _SubscriptionModalState extends State<SubscriptionModal> {
             ),
           ],
         ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Image.asset(
-              'assets/images/app-logo.png',
-              width: 50,
-              height: 50,
-              fit: BoxFit.contain,
-            ),
-            const SizedBox(height: 22),
-            Text(
-              content.title,
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                color: colors.onSurface,
-                fontSize: 26,
-                height: 1.1,
-                fontWeight: FontWeight.w800,
-                letterSpacing: -0.7,
+        child: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Image.asset(
+                'assets/images/app-logo.png',
+                width: 50,
+                height: 50,
+                fit: BoxFit.contain,
               ),
-            ),
-            const SizedBox(height: 12),
-            Text(
-              content.message,
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                color: colors.onSurfaceVariant,
-                fontSize: 15,
-                height: 1.5,
+              const SizedBox(height: 22),
+              Text(
+                content.title,
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  color: colors.onSurface,
+                  fontSize: 26,
+                  height: 1.1,
+                  fontWeight: FontWeight.w800,
+                  letterSpacing: -0.7,
+                ),
               ),
-            ),
-            const SizedBox(height: 24),
-            if (widget.problem == SubscriptionProblem.expired)
-              _SubscribeButton(isLoading: _isOpening, onPressed: _subscribe),
-            if (widget.problem == SubscriptionProblem.expired)
-              const SizedBox(height: 10),
-            TextButton.icon(
-              onPressed: () => unawaited(widget.onRetry()),
-              icon: const Icon(Icons.refresh_rounded, size: 19),
-              label: Text(
-                widget.problem == SubscriptionProblem.expired
-                    ? 'I already subscribed'
-                    : 'Try again',
+              const SizedBox(height: 12),
+              Text(
+                content.message,
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  color: colors.onSurfaceVariant,
+                  fontSize: 15,
+                  height: 1.5,
+                ),
               ),
-            ),
-            const SizedBox(height: 4),
-            TextButton.icon(
-              onPressed: () => unawaited(widget.onSignOut()),
-              icon: const Icon(Icons.logout_rounded, size: 19),
-              label: const Text('Log out / Use another account'),
-            ),
-          ],
+              const SizedBox(height: 24),
+              if (widget.problem == SubscriptionProblem.expired)
+                _SubscribeButton(isLoading: _isOpening, onPressed: _subscribe),
+              if (widget.problem == SubscriptionProblem.expired)
+                const SizedBox(height: 10),
+              TextButton.icon(
+                onPressed: () => unawaited(widget.onRetry()),
+                icon: const Icon(Icons.refresh_rounded, size: 19),
+                label: Text(
+                  widget.problem == SubscriptionProblem.expired
+                      ? 'I already subscribed'
+                      : 'Try again',
+                ),
+              ),
+              const SizedBox(height: 4),
+              TextButton(
+                onPressed: () => context.push('/account/delete'),
+                child: const Text('Request account deletion'),
+              ),
+              TextButton(
+                onPressed: () => context.push('/privacy'),
+                child: const Text('Privacy Policy'),
+              ),
+              TextButton.icon(
+                onPressed: () => unawaited(widget.onSignOut()),
+                icon: const Icon(Icons.logout_rounded, size: 19),
+                label: const Text('Log out / Use another account'),
+              ),
+            ],
+          ),
         ),
       ),
     );

@@ -7,9 +7,11 @@ class SubscriptionEntitlement {
     required this.lastValidatedAt,
     required this.offlineGraceUntil,
     this.expiresAt,
+    this.billingVerified = false,
   });
 
   final String plan;
+  final bool billingVerified;
   final SubscriptionStatus status;
   final DateTime? expiresAt;
   final DateTime lastValidatedAt;

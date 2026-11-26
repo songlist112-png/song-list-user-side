@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../../../core/services/sync_service.dart';
 
@@ -137,6 +138,18 @@ class _SetupCard extends StatelessWidget {
           TextButton(
             onPressed: onSignOut,
             child: const Text('Use another account'),
+          ),
+          TextButton(
+            onPressed: () => context.push('/account/delete'),
+            child: const Text('Request account deletion'),
+          ),
+          TextButton(
+            onPressed: () => context.push('/subscription'),
+            child: const Text('Plans & Billing'),
+          ),
+          TextButton(
+            onPressed: () => context.push('/privacy'),
+            child: const Text('Privacy Policy'),
           ),
         ],
       ),

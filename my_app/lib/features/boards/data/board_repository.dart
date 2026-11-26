@@ -452,6 +452,7 @@ class SupabaseBoardRepository implements BoardRepository {
           .select()
           .eq('deleted', false)
           .order('position')
+          .order('created_at')
           .order('id'),
       _client.from('labels').select().eq('deleted', false),
       _client.from('artists').select().eq('deleted', false),
@@ -593,6 +594,8 @@ class SupabaseBoardRepository implements BoardRepository {
           : SongCreatorType.admin,
       canEdit: isOwner,
       title: json['title'] as String,
+      position: json['position'] as int?,
+      createdAt: DateTime.tryParse(json['created_at'] as String? ?? ''),
       artistName: artistName,
       tempo: json['tempo'] as int?,
       key: json['key_root'] as String?,

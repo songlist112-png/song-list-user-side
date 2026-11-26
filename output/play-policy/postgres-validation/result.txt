@@ -1,0 +1,1 @@
+Passed PostgreSQL fixture checks: billing/token ownership, request permissions/idempotency, private-bucket upgrade/reapply; no production DB touched.

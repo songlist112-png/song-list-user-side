@@ -9,6 +9,7 @@ import 'package:my_app/features/boards/data/board_repository.dart';
 import 'package:my_app/features/boards/data/last_board_store.dart';
 import 'package:my_app/features/boards/presentation/pages/board_route_page.dart';
 import 'package:my_app/features/boards/presentation/pages/board_view_page.dart';
+import 'package:my_app/features/boards/presentation/widgets/song_card_widget.dart';
 import 'package:my_app/features/boards/presentation/widgets/song_column_widget.dart';
 import 'package:my_app/features/settings/domain/entities/user_preferences.dart';
 import 'package:my_app/features/settings/domain/repositories/settings_repository.dart';
@@ -28,7 +29,6 @@ class _MockLastBoardStore extends Mock implements LastBoardStore {}
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
-  registerFallbackValue(const Song(id: 'fallback', title: 'Fallback'));
 
   testWidgets('glass clears text but keeps results until back closes search', (
     tester,
@@ -173,60 +173,65 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('label dialog returns safely to Add Song editor', (tester) async {
-    final repository = await _pumpBoardPage(
-      tester,
-      canEdit: true,
-      stubLabelCreation: true,
-    );
+  testWidgets('owned board only offers read-only song expansion', (
+    tester,
+  ) async {
+    await _pumpBoardPage(tester, canEdit: true);
 
-    await tester.tap(find.text('Add song'));
-    await tester.pumpAndSettle();
-    final addLabelButton = find.byTooltip('Add new label');
-    await tester.scrollUntilVisible(
-      addLabelButton,
-      300,
-      scrollable: find.byType(Scrollable).last,
-    );
-    await tester.tap(addLabelButton);
-    await tester.pump(const Duration(milliseconds: 300));
-    await tester.enterText(
-      find.widgetWithText(TextField, 'Label name'),
-      'Worship',
-    );
-    await tester.tap(find.text('Save Label'));
-    await tester.pump(const Duration(milliseconds: 500));
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 300));
-
-    expect(find.text('Worship'), findsOneWidget);
-    verify(
-      () => repository.createLabel('board', 'Worship', Colors.blue),
-    ).called(1);
-
-    await tester.enterText(
-      find.widgetWithText(TextField, 'Enter song title'),
-      'Created Song',
-    );
-    await tester.tap(find.text('Save'));
-    await tester.pumpAndSettle();
-
-    final savedSong =
-        verify(
-              () => repository.createSong('favorites', captureAny(), 2),
-            ).captured.single
-            as Song;
-    expect(savedSong.labels, ['worship-label']);
-    expect(find.byType(AddEditSongPage), findsNothing);
+    expect(find.text('Add song'), findsNothing);
+    expect(find.byIcon(Icons.add), findsNothing);
+    expect(find.byIcon(Icons.drag_indicator), findsNothing);
+    expect(find.byTooltip('Move song'), findsNothing);
+    final card = find.widgetWithText(SongCardWidget, 'Amazing Grace');
     expect(
-      find.descendant(
-        of: find.byType(SongColumnWidget),
-        matching: find.text('Created Song'),
-      ),
-      findsOneWidget,
+      tester.getSize(card).height,
+      greaterThanOrEqualTo(kMinInteractiveDimension),
     );
-    expect(tester.takeException(), isNull);
+    await tester.tap(find.text('Amazing Grace'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Amazing lyrics'), findsOneWidget);
+    expect(find.byType(AddEditSongPage), findsNothing);
+    expect(find.byType(EditableText), findsNothing);
   });
+
+  for (final screenSize in [const Size(320, 640), const Size(1024, 800)]) {
+    testWidgets('wraps full titles above system navigation on $screenSize', (
+      tester,
+    ) async {
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = screenSize;
+      tester.view.padding = const FakeViewPadding(bottom: 32);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetPadding);
+
+      const longTitle =
+          'A long song title that keeps going so the entire name wraps across '
+          'multiple lines on phones and stays readable on tablets even with a '
+          'long subtitle from the original live recording of the performance';
+      await _pumpBoardPage(
+        tester,
+        additionalSongs: const [Song(id: 'long', title: longTitle)],
+      );
+
+      final title = find.text(longTitle);
+      expect(
+        tester.getSize(title).height,
+        greaterThan(tester.getSize(find.text('Amazing Grace')).height),
+      );
+      expect(tester.widget<Text>(title).maxLines, isNull);
+      expect(
+        tester.getBottomRight(find.byType(PageView)).dy,
+        lessThanOrEqualTo(screenSize.height - 32),
+      );
+      expect(
+        tester.getSize(find.byType(SongColumnWidget)).width,
+        closeTo(screenSize.width * 0.8 - 10, 0.1),
+      );
+      expect(tester.takeException(), isNull);
+    });
+  }
 
   testWidgets('menu label creation waits for route teardown', (tester) async {
     final repository = await _pumpBoardPage(
@@ -268,9 +273,7 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('uses persisted view mode and wide column preferences', (
-    tester,
-  ) async {
+  testWidgets('uses persisted wide column preference', (tester) async {
     tester.view.devicePixelRatio = 1;
     tester.view.physicalSize = const Size(400, 800);
     addTearDown(tester.view.resetDevicePixelRatio);
@@ -281,11 +284,7 @@ void main() {
       preferences: const UserPreferences(viewMode: true, wideSongColumns: true),
     );
 
-    final column = tester.widget<SongColumnWidget>(
-      find.byType(SongColumnWidget),
-    );
     final pager = tester.widget<PageView>(find.byType(PageView));
-    expect(column.isViewMode, isTrue);
     expect(pager.controller?.viewportFraction, 0.96);
   });
 
@@ -399,12 +398,6 @@ Future<_MockBoardRepository> _pumpBoardPage(
     ).thenAnswer(
       (_) async => const Label(id: 'worship-label', name: 'Worship'),
     );
-    when(() => boardRepository.createSong('favorites', any(), 2)).thenAnswer((
-      invocation,
-    ) async {
-      final song = invocation.positionalArguments[1] as Song;
-      return song.copyWith(id: 'created-song');
-    });
   }
   when(
     () => settingsRepository.load(preferRemote: any(named: 'preferRemote')),

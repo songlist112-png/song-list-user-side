@@ -29,6 +29,7 @@ class IsarSubscriptionRepository implements SubscriptionRepository {
         ? expiresAt
         : graceLimit;
     final entitlement = SubscriptionEntitlement(
+      billingVerified: payload['billing_verified'] == true,
       plan: _requiredString(payload, 'plan'),
       status: SubscriptionEntitlement.parseStatus(
         _requiredString(payload, 'status'),

@@ -1,0 +1,237 @@
+00:00 +0: loading C:/Users/takas/Desktop/DevFiles/Freelance Project/song-list/mibile-client/my_app/test/app/router/app_router_test.dart
+00:00 +0: C:/Users/takas/Desktop/DevFiles/Freelance Project/song-list/mibile-client/my_app/test/app/router/app_router_test.dart: billing, settings and deletion remain outside paid content gates
+00:00 +1: C:/Users/takas/Desktop/DevFiles/Freelance Project/song-list/mibile-client/my_app/test/app/router/app_router_test.dart: uses selector when no board was remembered
+00:00 +2: C:/Users/takas/Desktop/DevFiles/Freelance Project/song-list/mibile-client/my_app/test/app/router/app_router_test.dart: builds restored board startup location
+00:00 +3: C:/Users/takas/Desktop/DevFiles/Freelance Project/song-list/mibile-client/my_app/test/core/services/board_sync_cache_test.dart: (setUpAll)
+IsarCore using libmdbx: v0.13.8-temp-upstream-fix
+00:00 +3: C:/Users/takas/Desktop/DevFiles/Freelance Project/song-list/mibile-client/my_app/test/core/services/board_sync_cache_test.dart: checks account again inside the cache write transaction
+00:00 +4: C:/Users/takas/Desktop/DevFiles/Freelance Project/song-list/mibile-client/my_app/test/core/services/board_sync_cache_test.dart: publishes structure before bulk song pages complete
+00:00 +5: C:/Users/takas/Desktop/DevFiles/Freelance Project/song-list/mibile-client/my_app/test/core/services/board_sync_cache_test.dart: incremental page updates and deletes only changed songs
+00:00 +6: C:/Users/takas/Desktop/DevFiles/Freelance Project/song-list/mibile-client/my_app/test/core/services/board_sync_cache_test.dart: hard tombstone removes a song without full cache replacement
+00:00 +7: C:/Users/takas/Desktop/DevFiles/Freelance Project/song-list/mibile-client/my_app/test/core/services/board_sync_cache_test.dart: attachment refresh preserves a downloaded local path
+00:00 +8: C:/Users/takas/Desktop/DevFiles/Freelance Project/song-list/mibile-client/my_app/test/core/services/board_sync_cache_test.dart: pending local mutation protects its board from remote pages
+00:00 +9: C:/Users/takas/Desktop/DevFiles/Freelance Project/song-list/mibile-client/my_app/test/core/services/board_sync_cache_test.dart: song page exposes a stable updated-at and id cursor
+00:00 +10: C:/Users/takas/Desktop/DevFiles/Freelance Project/song-list/mibile-client/my_app/test/core/services/board_sync_cache_test.dart: song page accepts the legacy list response during rollout
+00:00 +11: C:/Users/takas/Desktop/DevFiles/Freelance Project/song-list/mibile-client/my_app/test/core/services/board_sync_cache_test.dart: sync version and resumable page cursor persist in Isar
+00:00 +12: C:/Users/takas/Desktop/DevFiles/Freelance Project/song-list/mibile-client/my_app/test/core/services/board_sync_cache_test.dart: (tearDownAll)
+00:01 +12: C:/Users/takas/Desktop/DevFiles/Freelance Project/song-list/mibile-client/my_app/test/core/services/song_arrangement_confirmation_test.dart: confirms the final move when an earlier reorder is superseded
+00:01 +13: C:/Users/takas/Desktop/DevFiles/Freelance Project/song-list/mibile-client/my_app/test/core/services/song_arrangement_confirmation_test.dart: confirms moving a song away and back in one sync batch
+00:01 +14: C:/Users/takas/Desktop/DevFiles/Freelance Project/song-list/mibile-client/my_app/test/core/services/song_arrangement_confirmation_test.dart: admin songs do not affect personal arrangement confirmation
+00:01 +15: C:/Users/takas/Desktop/DevFiles/Freelance Project/song-list/mibile-client/my_app/test/core/services/song_arrangement_confirmation_test.dart: tracks final order after repeated alternating arrangements
+00:01 +16: C:/Users/takas/Desktop/DevFiles/Freelance Project/song-list/mibile-client/my_app/test/core/services/song_arrangement_confirmation_test.dart: recovers only arrangements failed by retired confirmation read
+00:01 +17: C:/Users/takas/Desktop/DevFiles/Freelance Project/song-list/mibile-client/my_app/test/core/services/sync_queue_authorization_policy_test.dart: rejects supplied foreign-owned failed board mutation
+00:01 +18: C:/Users/takas/Desktop/DevFiles/Freelance Project/song-list/mibile-client/my_app/test/core/services/sync_queue_authorization_policy_test.dart: allows owned reorder and move mutations
+00:01 +19: C:/Users/takas/Desktop/DevFiles/Freelance Project/song-list/mibile-client/my_app/test/core/services/sync_queue_authorization_policy_test.dart: malformed legacy payload does not crash authorization cleanup
+00:02 +20: C:/Users/takas/Desktop/DevFiles/Freelance Project/song-list/mibile-client/my_app/test/core/services/sync_queue_batch_processor_test.dart: failed item does not block later independent uploads
+00:02 +21: C:/Users/takas/Desktop/DevFiles/Freelance Project/song-list/mibile-client/my_app/test/core/services/sync_service_account_test.dart: (setUpAll)
+IsarCore using libmdbx: v0.13.8-temp-upstream-fix
+00:03 +21: C:/Users/takas/Desktop/DevFiles/Freelance Project/song-list/mibile-client/my_app/test/core/services/sync_service_account_test.dart: completes synchronization while the account stays signed in
+00:03 +22: C:/Users/takas/Desktop/DevFiles/Freelance Project/song-list/mibile-client/my_app/test/core/services/sync_service_account_test.dart: discards delayed structure after account A changes to B
+00:03 +23: C:/Users/takas/Desktop/DevFiles/Freelance Project/song-list/mibile-client/my_app/test/core/services/sync_service_account_test.dart: keeps queued writes pending when account changes during upload
+00:03 +24: C:/Users/takas/Desktop/DevFiles/Freelance Project/song-list/mibile-client/my_app/test/core/services/sync_service_account_test.dart: (tearDownAll)
+00:03 +24: C:/Users/takas/Desktop/DevFiles/Freelance Project/song-list/mibile-client/my_app/test/core/services/sync_session_test.dart: keeps captured bearer when the live session refreshes
+00:04 +25: C:/Users/takas/Desktop/DevFiles/Freelance Project/song-list/mibile-client/my_app/test/core/services/sync_session_test.dart: account switch during upload cannot send queued message as the new account
+00:04 +26: C:/Users/takas/Desktop/DevFiles/Freelance Project/song-list/mibile-client/my_app/test/core/widgets/configuration_error_app_test.dart: shows missing public configuration without exposing values
+00:05 +27: C:/Users/takas/Desktop/DevFiles/Freelance Project/song-list/mibile-client/my_app/test/core/widgets/startup_error_app_test.dart: shows a safe recovery message without exception details
+00:05 +28: C:/Users/takas/Desktop/DevFiles/Freelance Project/song-list/mibile-client/my_app/test/core/widgets/startup_error_app_test.dart: shows a safe recovery message without exception details
+00:06 +29: C:/Users/takas/Desktop/DevFiles/Freelance Project/song-list/mibile-client/my_app/test/features/account/account_deletion_page_test.dart: requires confirmation and reports durable request accurately
+00:06 +30: C:/Users/takas/Desktop/DevFiles/Freelance Project/song-list/mibile-client/my_app/test/features/account/account_deletion_page_test.dart: requires confirmation and reports durable request accurately
+00:07 +31: C:/Users/takas/Desktop/DevFiles/Freelance Project/song-list/mibile-client/my_app/test/features/account/account_deletion_page_test.dart: requires confirmation and reports durable request accurately
+00:07 +32: C:/Users/takas/Desktop/DevFiles/Freelance Project/song-list/mibile-client/my_app/test/features/account/account_deletion_page_test.dart: requires confirmation and reports durable request accurately
+00:07 +33: C:/Users/takas/Desktop/DevFiles/Freelance Project/song-list/mibile-client/my_app/test/features/account/account_deletion_page_test.dart: requires confirmation and reports durable request accurately
+00:07 +34: C:/Users/takas/Desktop/DevFiles/Freelance Project/song-list/mibile-client/my_app/test/features/account/account_deletion_page_test.dart: requires confirmation and reports durable request accurately
+00:07 +35: C:/Users/takas/Desktop/DevFiles/Freelance Project/song-list/mibile-client/my_app/test/features/account/account_deletion_page_test.dart: requires confirmation and reports durable request accurately
+00:07 +36: C:/Users/takas/Desktop/DevFiles/Freelance Project/song-list/mibile-client/my_app/test/features/account/account_deletion_page_test.dart: requires confirmation and reports durable request accurately
+00:07 +37: C:/Users/takas/Desktop/DevFiles/Freelance Project/song-list/mibile-client/my_app/test/features/account/account_deletion_page_test.dart: requires confirmation and reports durable request accurately
+00:07 +38: C:/Users/takas/Desktop/DevFiles/Freelance Project/song-list/mibile-client/my_app/test/features/account/account_deletion_page_test.dart: server failure stays retryable and never claims receipt
+00:08 +39: C:/Users/takas/Desktop/DevFiles/Freelance Project/song-list/mibile-client/my_app/test/features/boards/data/last_board_store_test.dart: keeps last board isolated by signed-in user
+00:08 +40: C:/Users/takas/Desktop/DevFiles/Freelance Project/song-list/mibile-client/my_app/test/features/boards/data/last_board_store_test.dart: ignores empty board IDs and unauthenticated sessions
+00:08 +41: C:/Users/takas/Desktop/DevFiles/Freelance Project/song-list/mibile-client/my_app/test/features/boards/data/offline_board_repository_crud_test.dart: (setUpAll)
+IsarCore using libmdbx: v0.13.8-temp-upstream-fix
+00:08 +41: C:/Users/takas/Desktop/DevFiles/Freelance Project/song-list/mibile-client/my_app/test/features/boards/data/offline_board_repository_crud_test.dart: create, update, and delete persist locally and request sync
+00:09 +42: C:/Users/takas/Desktop/DevFiles/Freelance Project/song-list/mibile-client/my_app/test/features/boards/data/offline_board_repository_crud_test.dart: (tearDownAll)
+00:09 +42: C:/Users/takas/Desktop/DevFiles/Freelance Project/song-list/mibile-client/my_app/test/features/boards/data/offline_board_repository_reorder_test.dart: (setUpAll)
+IsarCore using libmdbx: v0.13.8-temp-upstream-fix
+00:09 +42: C:/Users/takas/Desktop/DevFiles/Freelance Project/song-list/mibile-client/my_app/test/features/boards/data/offline_board_repository_reorder_test.dart: latest rapid reorder survives Isar restart with one queue item
+00:09 +43: C:/Users/takas/Desktop/DevFiles/Freelance Project/song-list/mibile-client/my_app/test/features/boards/data/offline_board_repository_reorder_test.dart: reorders up and back down repeatedly with final order queued
+00:09 +44: C:/Users/takas/Desktop/DevFiles/Freelance Project/song-list/mibile-client/my_app/test/features/boards/data/offline_board_repository_reorder_test.dart: moves a personal song between columns and queues atomic move
+00:09 +45: C:/Users/takas/Desktop/DevFiles/Freelance Project/song-list/mibile-client/my_app/test/features/boards/data/offline_board_repository_reorder_test.dart: moving a song away and back preserves both ordered transitions
+00:09 +46: C:/Users/takas/Desktop/DevFiles/Freelance Project/song-list/mibile-client/my_app/test/features/boards/data/offline_board_repository_reorder_test.dart: moves one song repeatedly through every column and back
+00:09 +47: C:/Users/takas/Desktop/DevFiles/Freelance Project/song-list/mibile-client/my_app/test/features/boards/data/offline_board_repository_reorder_test.dart: moves one song repeatedly through every column and back
+00:09 +48: C:/Users/takas/Desktop/DevFiles/Freelance Project/song-list/mibile-client/my_app/test/features/boards/data/offline_board_repository_reorder_test.dart: moves one song repeatedly through every column and back
+00:09 +49: C:/Users/takas/Desktop/DevFiles/Freelance Project/song-list/mibile-client/my_app/test/features/boards/data/offline_board_repository_reorder_test.dart: moves one song repeatedly through every column and back
+00:09 +50: C:/Users/takas/Desktop/DevFiles/Freelance Project/song-list/mibile-client/my_app/test/features/boards/data/offline_board_repository_reorder_test.dart: moves one song repeatedly through every column and back
+00:09 +51: C:/Users/takas/Desktop/DevFiles/Freelance Project/song-list/mibile-client/my_app/test/features/boards/data/offline_board_repository_reorder_test.dart: moves one song repeatedly through every column and back
+00:09 +52: C:/Users/takas/Desktop/DevFiles/Freelance Project/song-list/mibile-client/my_app/test/features/boards/data/offline_board_repository_reorder_test.dart: moves one song repeatedly through every column and back
+00:09 +53: C:/Users/takas/Desktop/DevFiles/Freelance Project/song-list/mibile-client/my_app/test/features/boards/data/offline_board_repository_reorder_test.dart: moves one song repeatedly through every column and back
+00:09 +54: C:/Users/takas/Desktop/DevFiles/Freelance Project/song-list/mibile-client/my_app/test/features/boards/data/offline_board_repository_reorder_test.dart: moves one song repeatedly through every column and back
+00:10 +55: C:/Users/takas/Desktop/DevFiles/Freelance Project/song-list/mibile-client/my_app/test/features/boards/data/offline_board_repository_reorder_test.dart: moves one song repeatedly through every column and back
+00:10 +56: C:/Users/takas/Desktop/DevFiles/Freelance Project/song-list/mibile-client/my_app/test/features/boards/domain/board_filter_test.dart: BoardFilter.songs returns original songs without filters
+00:10 +57: C:/Users/takas/Desktop/DevFiles/Freelance Project/song-list/mibile-client/my_app/test/features/boards/data/offline_board_repository_reorder_test.dart: personal lyrics overlay never mutates cached admin song
+00:10 +58: C:/Users/takas/Desktop/DevFiles/Freelance Project/song-list/mibile-client/my_app/test/features/boards/data/offline_board_repository_reorder_test.dart: personal lyrics overlay never mutates cached admin song
+00:10 +59: C:/Users/takas/Desktop/DevFiles/Freelance Project/song-list/mibile-client/my_app/test/features/boards/data/offline_board_repository_reorder_test.dart: stale edit flags cannot queue changes for another owner
+00:10 +60: C:/Users/takas/Desktop/DevFiles/Freelance Project/song-list/mibile-client/my_app/test/features/boards/data/offline_board_repository_reorder_test.dart: (tearDownAll)
+00:10 +60: C:/Users/takas/Desktop/DevFiles/Freelance Project/song-list/mibile-client/my_app/test/features/boards/domain/song_reorder_test.dart: moves first song to bottom
+00:10 +61: C:/Users/takas/Desktop/DevFiles/Freelance Project/song-list/mibile-client/my_app/test/features/boards/domain/song_reorder_test.dart: moves first song to bottom in a two-song list
+00:10 +62: C:/Users/takas/Desktop/DevFiles/Freelance Project/song-list/mibile-client/my_app/test/features/boards/domain/song_reorder_test.dart: moves last song to top
+00:10 +63: C:/Users/takas/Desktop/DevFiles/Freelance Project/song-list/mibile-client/my_app/test/features/boards/domain/song_reorder_test.dart: does not mutate source list
+00:11 +64: C:/Users/takas/Desktop/DevFiles/Freelance Project/song-list/mibile-client/my_app/test/features/boards/presentation/pages/board_selector_page_test.dart: (setUpAll)
+00:11 +64: C:/Users/takas/Desktop/DevFiles/Freelance Project/song-list/mibile-client/my_app/test/features/boards/presentation/pages/board_selector_page_test.dart: shows sync progress until first account data reaches Isar
+00:13 +65: C:/Users/takas/Desktop/DevFiles/Freelance Project/song-list/mibile-client/my_app/test/features/boards/presentation/pages/board_view_page_test.dart: glass clears text but keeps results until back closes search
+00:14 +66: C:/Users/takas/Desktop/DevFiles/Freelance Project/song-list/mibile-client/my_app/test/features/boards/presentation/pages/board_view_page_test.dart: glass clears text but keeps results until back closes search
+00:15 +67: C:/Users/takas/Desktop/DevFiles/Freelance Project/song-list/mibile-client/my_app/test/features/boards/presentation/pages/board_selector_page_test.dart: user can create, rename, and delete a board on android
+00:15 +68: C:/Users/takas/Desktop/DevFiles/Freelance Project/song-list/mibile-client/my_app/test/features/boards/presentation/pages/board_selector_page_test.dart: user can create, rename, and delete a board on android
+00:15 +69: C:/Users/takas/Desktop/DevFiles/Freelance Project/song-list/mibile-client/my_app/test/features/boards/presentation/pages/board_selector_page_test.dart: user can create, rename, and delete a board on android
+00:15 +70: C:/Users/takas/Desktop/DevFiles/Freelance Project/song-list/mibile-client/my_app/test/features/boards/presentation/pages/board_selector_page_test.dart: user can create, rename, and delete a board on android
+00:16 +71: C:/Users/takas/Desktop/DevFiles/Freelance Project/song-list/mibile-client/my_app/test/features/boards/presentation/widgets/menu_bottom_sheet_test.dart: only user-owned artists expose management actions
+00:16 +72: C:/Users/takas/Desktop/DevFiles/Freelance Project/song-list/mibile-client/my_app/test/features/boards/presentation/widgets/menu_bottom_sheet_test.dart: only user-owned artists expose management actions
+00:16 +73: C:/Users/takas/Desktop/DevFiles/Freelance Project/song-list/mibile-client/my_app/test/features/boards/presentation/widgets/name_prompt_dialog_test.dart: returns a trimmed name without lifecycle errors
+00:16 +74: C:/Users/takas/Desktop/DevFiles/Freelance Project/song-list/mibile-client/my_app/test/features/boards/presentation/widgets/name_prompt_dialog_test.dart: returns a trimmed name without lifecycle errors
+00:17 +75: C:/Users/takas/Desktop/DevFiles/Freelance Project/song-list/mibile-client/my_app/test/features/boards/presentation/widgets/name_prompt_dialog_test.dart: returns a trimmed name without lifecycle errors
+00:17 +76: C:/Users/takas/Desktop/DevFiles/Freelance Project/song-list/mibile-client/my_app/test/features/boards/presentation/widgets/name_prompt_dialog_test.dart: returns a trimmed name without lifecycle errors
+00:17 +77: C:/Users/takas/Desktop/DevFiles/Freelance Project/song-list/mibile-client/my_app/test/features/boards/presentation/widgets/song_column_widget_test.dart: full expanded lyrics scroll with column without overflow
+00:17 +78: C:/Users/takas/Desktop/DevFiles/Freelance Project/song-list/mibile-client/my_app/test/features/boards/presentation/widgets/song_column_widget_test.dart: full expanded lyrics scroll with column without overflow
+00:17 +79: C:/Users/takas/Desktop/DevFiles/Freelance Project/song-list/mibile-client/my_app/test/features/boards/presentation/widgets/song_column_widget_test.dart: full expanded lyrics scroll with column without overflow
+00:17 +80: C:/Users/takas/Desktop/DevFiles/Freelance Project/song-list/mibile-client/my_app/test/features/boards/presentation/widgets/song_column_widget_test.dart: full expanded lyrics scroll with column without overflow
+00:17 +81: C:/Users/takas/Desktop/DevFiles/Freelance Project/song-list/mibile-client/my_app/test/features/boards/presentation/widgets/menu_bottom_sheet_test.dart: dark mode changes surfaces but preserves blue brand colors
+00:17 +82: C:/Users/takas/Desktop/DevFiles/Freelance Project/song-list/mibile-client/my_app/test/features/boards/presentation/pages/board_view_page_test.dart: label dialog returns safely to Add Song editor
+00:17 +83: C:/Users/takas/Desktop/DevFiles/Freelance Project/song-list/mibile-client/my_app/test/features/boards/presentation/pages/board_view_page_test.dart: label dialog returns safely to Add Song editor
+00:17 +84: C:/Users/takas/Desktop/DevFiles/Freelance Project/song-list/mibile-client/my_app/test/features/boards/presentation/pages/board_view_page_test.dart: label dialog returns safely to Add Song editor
+00:18 +85: C:/Users/takas/Desktop/DevFiles/Freelance Project/song-list/mibile-client/my_app/test/features/boards/presentation/pages/board_view_page_test.dart: label dialog returns safely to Add Song editor
+00:18 +86: C:/Users/takas/Desktop/DevFiles/Freelance Project/song-list/mibile-client/my_app/test/features/boards/presentation/pages/board_view_page_test.dart: label dialog returns safely to Add Song editor
+00:18 +87: C:/Users/takas/Desktop/DevFiles/Freelance Project/song-list/mibile-client/my_app/test/features/boards/presentation/pages/board_view_page_test.dart: label dialog returns safely to Add Song editor
+00:18 +88: C:/Users/takas/Desktop/DevFiles/Freelance Project/song-list/mibile-client/my_app/test/features/boards/presentation/pages/board_view_page_test.dart: label dialog returns safely to Add Song editor
+00:18 +89: C:/Users/takas/Desktop/DevFiles/Freelance Project/song-list/mibile-client/my_app/test/features/boards/presentation/pages/board_view_page_test.dart: label dialog returns safely to Add Song editor
+00:18 +90: C:/Users/takas/Desktop/DevFiles/Freelance Project/song-list/mibile-client/my_app/test/features/boards/presentation/pages/board_view_page_test.dart: label dialog returns safely to Add Song editor
+00:18 +91: C:/Users/takas/Desktop/DevFiles/Freelance Project/song-list/mibile-client/my_app/test/features/boards/presentation/pages/board_view_page_test.dart: label dialog returns safely to Add Song editor
+00:19 +91: C:/Users/takas/Desktop/DevFiles/Freelance Project/song-list/mibile-client/my_app/test/features/settings/data/offline_settings_repository_test.dart: (setUpAll)
+IsarCore using libmdbx: v0.13.8-temp-upstream-fix
+00:19 +91: C:/Users/takas/Desktop/DevFiles/Freelance Project/song-list/mibile-client/my_app/test/features/boards/presentation/pages/board_view_page_test.dart: label dialog returns safely to Add Song editor
+00:19 +92: C:/Users/takas/Desktop/DevFiles/Freelance Project/song-list/mibile-client/my_app/test/features/settings/data/offline_settings_repository_test.dart: save persists locally, enqueues one upsert, and skips the remote
+00:19 +93: C:/Users/takas/Desktop/DevFiles/Freelance Project/song-list/mibile-client/my_app/test/features/boards/presentation/pages/board_view_page_test.dart: menu label creation waits for route teardown
+00:19 +94: C:/Users/takas/Desktop/DevFiles/Freelance Project/song-list/mibile-client/my_app/test/features/boards/presentation/pages/board_view_page_test.dart: menu label creation waits for route teardown
+00:19 +94: C:/Users/takas/Desktop/DevFiles/Freelance Project/song-list/mibile-client/my_app/test/features/settings/data/offline_settings_repository_test.dart: load falls back to defaults when offline and nothing is cached
+Could not load remote preferences: Exception: offline
+00:19 +95: C:/Users/takas/Desktop/DevFiles/Freelance Project/song-list/mibile-client/my_app/test/features/boards/presentation/pages/board_view_page_test.dart: menu label creation waits for route teardown
+00:19 +96: C:/Users/takas/Desktop/DevFiles/Freelance Project/song-list/mibile-client/my_app/test/features/boards/presentation/pages/board_view_page_test.dart: menu label creation waits for route teardown
+00:19 +96: C:/Users/takas/Desktop/DevFiles/Freelance Project/song-list/mibile-client/my_app/test/features/settings/data/offline_settings_repository_test.dart: authenticated refresh preserves cache when remote is offline
+Could not load remote preferences: Exception: offline
+00:19 +97: C:/Users/takas/Desktop/DevFiles/Freelance Project/song-list/mibile-client/my_app/test/features/boards/presentation/pages/board_view_page_test.dart: menu label creation waits for route teardown
+00:20 +98: C:/Users/takas/Desktop/DevFiles/Freelance Project/song-list/mibile-client/my_app/test/features/settings/presentation/pages/settings_page_test.dart: shows account and persists all display toggles
+00:20 +99: C:/Users/takas/Desktop/DevFiles/Freelance Project/song-list/mibile-client/my_app/test/features/settings/presentation/pages/settings_page_test.dart: shows account and persists all display toggles
+00:20 +100: C:/Users/takas/Desktop/DevFiles/Freelance Project/song-list/mibile-client/my_app/test/features/settings/presentation/pages/settings_page_test.dart: shows account and persists all display toggles
+00:20 +101: C:/Users/takas/Desktop/DevFiles/Freelance Project/song-list/mibile-client/my_app/test/features/settings/presentation/pages/settings_page_test.dart: shows account and persists all display toggles
+00:20 +102: C:/Users/takas/Desktop/DevFiles/Freelance Project/song-list/mibile-client/my_app/test/features/settings/presentation/pages/settings_page_test.dart: shows account and persists all display toggles
+00:20 +103: C:/Users/takas/Desktop/DevFiles/Freelance Project/song-list/mibile-client/my_app/test/features/settings/presentation/pages/settings_page_test.dart: shows account and persists all display toggles
+00:20 +104: C:/Users/takas/Desktop/DevFiles/Freelance Project/song-list/mibile-client/my_app/test/features/settings/presentation/pages/settings_page_test.dart: shows account and persists all display toggles
+00:20 +105: C:/Users/takas/Desktop/DevFiles/Freelance Project/song-list/mibile-client/my_app/test/features/settings/presentation/pages/settings_page_test.dart: shows account and persists all display toggles
+00:21 +106: C:/Users/takas/Desktop/DevFiles/Freelance Project/song-list/mibile-client/my_app/test/features/settings/presentation/pages/settings_page_test.dart: shows account and persists all display toggles
+00:21 +106: C:/Users/takas/Desktop/DevFiles/Freelance Project/song-list/mibile-client/my_app/test/features/songs/data/isar_personal_song_edit_repository_test.dart: (setUpAll)
+IsarCore using libmdbx: v0.13.8-temp-upstream-fix
+00:21 +106: C:/Users/takas/Desktop/DevFiles/Freelance Project/song-list/mibile-client/my_app/test/features/settings/presentation/pages/settings_page_test.dart: shows account and persists all display toggles
+00:21 +107: C:/Users/takas/Desktop/DevFiles/Freelance Project/song-list/mibile-client/my_app/test/features/settings/presentation/pages/settings_page_test.dart: shows account and persists all display toggles
+00:21 +108: C:/Users/takas/Desktop/DevFiles/Freelance Project/song-list/mibile-client/my_app/test/features/settings/presentation/pages/settings_page_test.dart: shows account and persists all display toggles
+00:21 +109: C:/Users/takas/Desktop/DevFiles/Freelance Project/song-list/mibile-client/my_app/test/features/settings/presentation/pages/settings_page_test.dart: shows account and persists all display toggles
+00:21 +110: C:/Users/takas/Desktop/DevFiles/Freelance Project/song-list/mibile-client/my_app/test/features/settings/presentation/pages/settings_page_test.dart: shows account and persists all display toggles
+00:21 +111: C:/Users/takas/Desktop/DevFiles/Freelance Project/song-list/mibile-client/my_app/test/features/settings/presentation/pages/settings_page_test.dart: shows account and persists all display toggles
+00:21 +112: C:/Users/takas/Desktop/DevFiles/Freelance Project/song-list/mibile-client/my_app/test/features/settings/presentation/pages/settings_page_test.dart: shows account and persists all display toggles
+00:21 +113: C:/Users/takas/Desktop/DevFiles/Freelance Project/song-list/mibile-client/my_app/test/features/settings/presentation/pages/settings_page_test.dart: Log Out signs out and opens login
+00:21 +114: C:/Users/takas/Desktop/DevFiles/Freelance Project/song-list/mibile-client/my_app/test/features/settings/presentation/pages/settings_page_test.dart: Log Out signs out and opens login
+00:21 +115: C:/Users/takas/Desktop/DevFiles/Freelance Project/song-list/mibile-client/my_app/test/features/settings/presentation/pages/settings_page_test.dart: Log Out signs out and opens login
+00:22 +116: C:/Users/takas/Desktop/DevFiles/Freelance Project/song-list/mibile-client/my_app/test/features/songs/presentation/pages/add_edit_song_page_test.dart: shows stored song attachments
+00:24 +117: C:/Users/takas/Desktop/DevFiles/Freelance Project/song-list/mibile-client/my_app/test/features/songs/presentation/pages/add_edit_song_page_test.dart: shows stored song attachments
+00:24 +118: C:/Users/takas/Desktop/DevFiles/Freelance Project/song-list/mibile-client/my_app/test/features/songs/presentation/pages/add_edit_song_page_test.dart: shows stored song attachments
+00:24 +118: C:/Users/takas/Desktop/DevFiles/Freelance Project/song-list/mibile-client/my_app/test/features/subscription/play_billing_controller_test.dart: missing product IDs keeps billing pending and never contacts the store
+Play Billing setup pending: PLAY_SUBSCRIPTION_PRODUCT_IDS is empty.
+00:24 +119: C:/Users/takas/Desktop/DevFiles/Freelance Project/song-list/mibile-client/my_app/test/features/songs/presentation/pages/add_edit_song_page_test.dart: shows stored song attachments
+00:24 +120: C:/Users/takas/Desktop/DevFiles/Freelance Project/song-list/mibile-client/my_app/test/features/songs/presentation/pages/add_edit_song_page_test.dart: shows stored song attachments
+00:24 +121: C:/Users/takas/Desktop/DevFiles/Freelance Project/song-list/mibile-client/my_app/test/features/songs/presentation/pages/add_edit_song_page_test.dart: shows stored song attachments
+00:24 +122: C:/Users/takas/Desktop/DevFiles/Freelance Project/song-list/mibile-client/my_app/test/features/songs/presentation/pages/add_edit_song_page_test.dart: shows stored song attachments
+00:24 +123: C:/Users/takas/Desktop/DevFiles/Freelance Project/song-list/mibile-client/my_app/test/features/songs/presentation/personal_song_edit_page_test.dart: edits only private lyrics and notes
+00:24 +124: C:/Users/takas/Desktop/DevFiles/Freelance Project/song-list/mibile-client/my_app/test/features/songs/presentation/personal_song_edit_page_test.dart: edits only private lyrics and notes
+00:24 +125: C:/Users/takas/Desktop/DevFiles/Freelance Project/song-list/mibile-client/my_app/test/features/songs/presentation/personal_song_edit_page_test.dart: edits only private lyrics and notes
+00:24 +126: C:/Users/takas/Desktop/DevFiles/Freelance Project/song-list/mibile-client/my_app/test/features/songs/presentation/personal_song_edit_page_test.dart: edits only private lyrics and notes
+00:24 +127: C:/Users/takas/Desktop/DevFiles/Freelance Project/song-list/mibile-client/my_app/test/features/songs/presentation/pages/add_edit_song_page_test.dart: plus button adds and selects artist
+00:25 +128: C:/Users/takas/Desktop/DevFiles/Freelance Project/song-list/mibile-client/my_app/test/features/songs/presentation/pages/add_edit_song_page_test.dart: plus button adds and selects artist
+00:25 +129: C:/Users/takas/Desktop/DevFiles/Freelance Project/song-list/mibile-client/my_app/test/features/songs/presentation/pages/add_edit_song_page_test.dart: plus button adds and selects artist
+00:25 +130: C:/Users/takas/Desktop/DevFiles/Freelance Project/song-list/mibile-client/my_app/test/features/songs/presentation/pages/add_edit_song_page_test.dart: plus button creates and selects label
+00:26 +131: C:/Users/takas/Desktop/DevFiles/Freelance Project/song-list/mibile-client/my_app/test/features/subscription/subscription_badge_overlay_test.dart: money badge opens plans in a modal sheet
+00:26 +131: C:/Users/takas/Desktop/DevFiles/Freelance Project/song-list/mibile-client/my_app/test/features/subscription/subscription_billing_verification_test.dart: (setUpAll)
+IsarCore using libmdbx: v0.13.8-temp-upstream-fix
+00:26 +131: C:/Users/takas/Desktop/DevFiles/Freelance Project/song-list/mibile-client/my_app/test/features/subscription/subscription_badge_overlay_test.dart: money badge opens plans in a modal sheet
+00:26 +131: C:/Users/takas/Desktop/DevFiles/Freelance Project/song-list/mibile-client/my_app/test/features/subscription/subscription_billing_verification_test.dart: Play reconciliation=false preserves trial access and controls purchase eligibility
+Play subscription refresh unavailable
+00:27 +132: C:/Users/takas/Desktop/DevFiles/Freelance Project/song-list/mibile-client/my_app/test/features/subscription/subscription_badge_overlay_test.dart: money badge opens plans in a modal sheet
+00:27 +133: C:/Users/takas/Desktop/DevFiles/Freelance Project/song-list/mibile-client/my_app/test/features/subscription/subscription_badge_overlay_test.dart: money badge opens plans in a modal sheet
+00:27 +134: C:/Users/takas/Desktop/DevFiles/Freelance Project/song-list/mibile-client/my_app/test/features/subscription/subscription_badge_overlay_test.dart: money badge opens plans in a modal sheet
+00:27 +135: C:/Users/takas/Desktop/DevFiles/Freelance Project/song-list/mibile-client/my_app/test/features/subscription/subscription_badge_overlay_test.dart: money badge opens plans in a modal sheet
+00:27 +136: C:/Users/takas/Desktop/DevFiles/Freelance Project/song-list/mibile-client/my_app/test/features/subscription/subscription_badge_overlay_test.dart: money badge opens plans in a modal sheet
+00:27 +137: C:/Users/takas/Desktop/DevFiles/Freelance Project/song-list/mibile-client/my_app/test/features/subscription/subscription_badge_overlay_test.dart: money badge opens plans in a modal sheet
+00:27 +138: C:/Users/takas/Desktop/DevFiles/Freelance Project/song-list/mibile-client/my_app/test/features/subscription/subscription_badge_overlay_test.dart: money badge opens plans in a modal sheet
+00:27 +139: C:/Users/takas/Desktop/DevFiles/Freelance Project/song-list/mibile-client/my_app/test/features/subscription/subscription_badge_overlay_test.dart: money badge opens plans in a modal sheet
+00:27 +139: C:/Users/takas/Desktop/DevFiles/Freelance Project/song-list/mibile-client/my_app/test/features/subscription/subscription_billing_verification_test.dart: Play reconciliation=false preserves expired access and controls purchase eligibility
+Play subscription refresh unavailable
+00:27 +140: C:/Users/takas/Desktop/DevFiles/Freelance Project/song-list/mibile-client/my_app/test/features/subscription/subscription_badge_overlay_test.dart: money badge opens plans in a modal sheet
+00:27 +141: C:/Users/takas/Desktop/DevFiles/Freelance Project/song-list/mibile-client/my_app/test/features/subscription/subscription_badge_overlay_test.dart: money badge opens plans in a modal sheet
+00:27 +142: C:/Users/takas/Desktop/DevFiles/Freelance Project/song-list/mibile-client/my_app/test/features/subscription/subscription_badge_overlay_test.dart: money badge opens plans in a modal sheet
+00:27 +143: C:/Users/takas/Desktop/DevFiles/Freelance Project/song-list/mibile-client/my_app/test/features/subscription/subscription_badge_overlay_test.dart: money badge opens plans in a modal sheet
+00:27 +144: C:/Users/takas/Desktop/DevFiles/Freelance Project/song-list/mibile-client/my_app/test/features/subscription/subscription_badge_overlay_test.dart: money badge opens plans in a modal sheet
+00:27 +145: C:/Users/takas/Desktop/DevFiles/Freelance Project/song-list/mibile-client/my_app/test/features/subscription/subscription_badge_overlay_test.dart: money badge opens plans in a modal sheet
+00:27 +145: C:/Users/takas/Desktop/DevFiles/Freelance Project/song-list/mibile-client/my_app/test/features/subscription/subscription_billing_verification_test.dart: Play reconciliation=false preserves active access and controls purchase eligibility
+Play subscription refresh unavailable
+00:27 +146: C:/Users/takas/Desktop/DevFiles/Freelance Project/song-list/mibile-client/my_app/test/features/subscription/subscription_badge_overlay_test.dart: money badge opens plans in a modal sheet
+00:27 +147: C:/Users/takas/Desktop/DevFiles/Freelance Project/song-list/mibile-client/my_app/test/features/subscription/subscription_badge_overlay_test.dart: money badge opens plans in a modal sheet
+00:27 +148: C:/Users/takas/Desktop/DevFiles/Freelance Project/song-list/mibile-client/my_app/test/features/subscription/subscription_badge_overlay_test.dart: money badge opens plans in a modal sheet
+00:27 +149: C:/Users/takas/Desktop/DevFiles/Freelance Project/song-list/mibile-client/my_app/test/features/subscription/subscription_badge_overlay_test.dart: money badge opens plans in a modal sheet
+Play Billing setup pending: PLAY_SUBSCRIPTION_PRODUCT_IDS is empty.
+00:28 +150: C:/Users/takas/Desktop/DevFiles/Freelance Project/song-list/mibile-client/my_app/test/features/subscription/subscription_gate_widget_test.dart: locks app and shows paywall for an expired trial
+00:28 +151: C:/Users/takas/Desktop/DevFiles/Freelance Project/song-list/mibile-client/my_app/test/features/subscription/subscription_gate_widget_test.dart: locks app and shows paywall for an expired trial
+00:28 +152: C:/Users/takas/Desktop/DevFiles/Freelance Project/song-list/mibile-client/my_app/test/features/subscription/subscription_gate_widget_test.dart: locks app and shows paywall for an expired trial
+00:28 +153: C:/Users/takas/Desktop/DevFiles/Freelance Project/song-list/mibile-client/my_app/test/features/subscription/subscription_gate_widget_test.dart: locks app and shows paywall for an expired trial
+00:29 +154: C:/Users/takas/Desktop/DevFiles/Freelance Project/song-list/mibile-client/my_app/test/features/subscription/subscription_modal_test.dart: expired modal offers subscription and revalidation
+00:29 +155: C:/Users/takas/Desktop/DevFiles/Freelance Project/song-list/mibile-client/my_app/test/features/subscription/subscription_modal_test.dart: expired modal offers subscription and revalidation
+00:29 +156: C:/Users/takas/Desktop/DevFiles/Freelance Project/song-list/mibile-client/my_app/test/features/subscription/subscription_modal_test.dart: expired modal offers subscription and revalidation
+00:29 +157: C:/Users/takas/Desktop/DevFiles/Freelance Project/song-list/mibile-client/my_app/test/features/subscription/subscription_modal_test.dart: expired modal offers subscription and revalidation
+00:29 +158: C:/Users/takas/Desktop/DevFiles/Freelance Project/song-list/mibile-client/my_app/test/features/subscription/subscription_modal_test.dart: expired modal offers subscription and revalidation
+00:29 +159: C:/Users/takas/Desktop/DevFiles/Freelance Project/song-list/mibile-client/my_app/test/features/subscription/subscription_modal_test.dart: expired modal offers subscription and revalidation
+00:30 +160: C:/Users/takas/Desktop/DevFiles/Freelance Project/song-list/mibile-client/my_app/test/features/subscription/subscription_plans_page_test.dart: shows active premium subscription as current plan (variant: TargetPlatform.windows)
+00:30 +160: C:/Users/takas/Desktop/DevFiles/Freelance Project/song-list/mibile-client/my_app/test/features/support/data/isar_support_repository_test.dart: (setUpAll)
+IsarCore using libmdbx: v0.13.8-temp-upstream-fix
+00:30 +160: C:/Users/takas/Desktop/DevFiles/Freelance Project/song-list/mibile-client/my_app/test/features/subscription/subscription_plans_page_test.dart: shows active premium subscription as current plan (variant: TargetPlatform.windows)
+00:30 +161: C:/Users/takas/Desktop/DevFiles/Freelance Project/song-list/mibile-client/my_app/test/features/subscription/subscription_plans_page_test.dart: shows active premium subscription as current plan (variant: TargetPlatform.windows)
+00:30 +162: C:/Users/takas/Desktop/DevFiles/Freelance Project/song-list/mibile-client/my_app/test/features/subscription/subscription_plans_page_test.dart: shows active premium subscription as current plan (variant: TargetPlatform.windows)
+00:30 +163: C:/Users/takas/Desktop/DevFiles/Freelance Project/song-list/mibile-client/my_app/test/features/subscription/subscription_plans_page_test.dart: shows active premium subscription as current plan (variant: TargetPlatform.windows)
+00:30 +164: C:/Users/takas/Desktop/DevFiles/Freelance Project/song-list/mibile-client/my_app/test/features/subscription/subscription_plans_page_test.dart: shows active premium subscription as current plan (variant: TargetPlatform.windows)
+00:30 +165: C:/Users/takas/Desktop/DevFiles/Freelance Project/song-list/mibile-client/my_app/test/features/subscription/subscription_plans_page_test.dart: shows active premium subscription as current plan (variant: TargetPlatform.windows)
+00:30 +166: C:/Users/takas/Desktop/DevFiles/Freelance Project/song-list/mibile-client/my_app/test/features/subscription/subscription_plans_page_test.dart: shows active premium subscription as current plan (variant: TargetPlatform.windows)
+00:30 +167: C:/Users/takas/Desktop/DevFiles/Freelance Project/song-list/mibile-client/my_app/test/features/support/data/isar_support_repository_test.dart: copies selected image into durable app-owned storage
+00:30 +168: C:/Users/takas/Desktop/DevFiles/Freelance Project/song-list/mibile-client/my_app/test/features/subscription/subscription_plans_page_test.dart: shows trial user as not yet subscribed to premium (variant: TargetPlatform.windows)
+00:30 +169: C:/Users/takas/Desktop/DevFiles/Freelance Project/song-list/mibile-client/my_app/test/features/subscription/subscription_plans_page_test.dart: shows trial user as not yet subscribed to premium (variant: TargetPlatform.windows)
+00:30 +170: C:/Users/takas/Desktop/DevFiles/Freelance Project/song-list/mibile-client/my_app/test/features/subscription/subscription_plans_page_test.dart: opens billing portal from premium card (variant: TargetPlatform.windows)
+00:31 +171: C:/Users/takas/Desktop/DevFiles/Freelance Project/song-list/mibile-client/my_app/test/features/support/presentation/help_feedback_page_test.dart: shows help copy and both ticket actions
+00:31 +172: C:/Users/takas/Desktop/DevFiles/Freelance Project/song-list/mibile-client/my_app/test/features/support/presentation/help_feedback_page_test.dart: shows help copy and both ticket actions
+00:31 +172: C:/Users/takas/Desktop/DevFiles/Freelance Project/song-list/mibile-client/my_app/test/features/subscription/subscription_plans_page_test.dart: Android uses Play actions and never offers website checkout
+Play Billing setup pending: PLAY_SUBSCRIPTION_PRODUCT_IDS is empty.
+00:31 +173: C:/Users/takas/Desktop/DevFiles/Freelance Project/song-list/mibile-client/my_app/test/features/support/presentation/help_feedback_page_test.dart: shows help copy and both ticket actions
+00:32 +174: C:/Users/takas/Desktop/DevFiles/Freelance Project/song-list/mibile-client/my_app/test/features/sync/presentation/pages/initial_sync_page_test.dart: failed initial sync can open account deletion without sync completion
+00:33 +175: C:/Users/takas/Desktop/DevFiles/Freelance Project/song-list/mibile-client/my_app/test/features/sync/presentation/pages/initial_sync_page_test.dart: failed initial sync can open account deletion without sync completion
+00:33 +176: C:/Users/takas/Desktop/DevFiles/Freelance Project/song-list/mibile-client/my_app/test/features/sync/presentation/pages/initial_sync_page_test.dart: failed initial sync can open account deletion without sync completion
+00:34 +177: C:/Users/takas/Desktop/DevFiles/Freelance Project/song-list/mibile-client/my_app/test/features/sync/presentation/widgets/initial_sync_gate_test.dart: opens the master library only after initial sync completes
+00:34 +178: C:/Users/takas/Desktop/DevFiles/Freelance Project/song-list/mibile-client/my_app/test/features/sync/presentation/widgets/initial_sync_gate_test.dart: opens the master library only after initial sync completes
+00:34 +179: C:/Users/takas/Desktop/DevFiles/Freelance Project/song-list/mibile-client/my_app/test/features/sync/presentation/widgets/initial_sync_gate_test.dart: opens the master library only after initial sync completes
+00:34 +180: C:/Users/takas/Desktop/DevFiles/Freelance Project/song-list/mibile-client/my_app/test/features/sync/presentation/widgets/initial_sync_gate_test.dart: opens the master library only after initial sync completes
+00:34 +181: C:/Users/takas/Desktop/DevFiles/Freelance Project/song-list/mibile-client/my_app/test/features/sync/presentation/widgets/initial_sync_gate_test.dart: opens the master library only after initial sync completes
+00:34 +182: C:/Users/takas/Desktop/DevFiles/Freelance Project/song-list/mibile-client/my_app/test/shared/widgets/app_snackbar_test.dart: shows and dismisses the minimalist success snackbar
+00:34 +183: C:/Users/takas/Desktop/DevFiles/Freelance Project/song-list/mibile-client/my_app/test/shared/widgets/app_snackbar_test.dart: shows and dismisses the minimalist success snackbar
+00:35 +184: C:/Users/takas/Desktop/DevFiles/Freelance Project/song-list/mibile-client/my_app/test/shared/widgets/app_snackbar_test.dart: shows and dismisses the minimalist success snackbar
+00:35 +185: C:/Users/takas/Desktop/DevFiles/Freelance Project/song-list/mibile-client/my_app/test/shared/widgets/app_snackbar_test.dart: shows and dismisses the minimalist success snackbar
+00:35 +186: C:/Users/takas/Desktop/DevFiles/Freelance Project/song-list/mibile-client/my_app/test/shared/widgets/app_snackbar_test.dart: shows and dismisses the minimalist success snackbar
+00:36 +187: C:/Users/takas/Desktop/DevFiles/Freelance Project/song-list/mibile-client/my_app/test/widget_test.dart: AppChip renders label and handles tap
+00:36 +188: C:/Users/takas/Desktop/DevFiles/Freelance Project/song-list/mibile-client/my_app/test/widget_test.dart: song card shows edited status for user-created song
+00:36 +189: C:/Users/takas/Desktop/DevFiles/Freelance Project/song-list/mibile-client/my_app/test/widget_test.dart: song card shows library status for admin-created song
+00:36 +190: C:/Users/takas/Desktop/DevFiles/Freelance Project/song-list/mibile-client/my_app/test/widget_test.dart: keeps BPM together beside Hebrew artist text
+00:36 +191: C:/Users/takas/Desktop/DevFiles/Freelance Project/song-list/mibile-client/my_app/test/widget_test.dart: dark board theme recolors columns and cards only
+00:36 +192: C:/Users/takas/Desktop/DevFiles/Freelance Project/song-list/mibile-client/my_app/test/widget_test.dart: only user lyric lines use green indicator
+00:37 +193: C:/Users/takas/Desktop/DevFiles/Freelance Project/song-list/mibile-client/my_app/test/widget_test.dart: lyrics zoom persists to settings
+00:37 +194: C:/Users/takas/Desktop/DevFiles/Freelance Project/song-list/mibile-client/my_app/test/widget_test.dart: displayed lyrics disable copying by default
+00:37 +195: All tests passed!

@@ -10,14 +10,18 @@ import '../data/models/support_records.dart';
 import 'support_remote_data_source.dart';
 
 class SupportSyncCoordinator {
-  SupportSyncCoordinator({required Isar isar, SupportRemoteDataSource? remote})
-    : // Public constructor keeps conventional `isar` name.
-      // ignore: prefer_initializing_formals
-      _isar = isar,
-      _remote = remote ?? SupportRemoteDataSource();
+  SupportSyncCoordinator({
+    required Isar isar,
+    SupportRemoteDataSource? remote,
+    this.checkCurrent,
+  }) : // Public constructor keeps conventional `isar` name.
+       // ignore: prefer_initializing_formals
+       _isar = isar,
+       _remote = remote ?? SupportRemoteDataSource();
 
   final Isar _isar;
   final SupportRemoteDataSource _remote;
+  final void Function()? checkCurrent;
 
   bool handles(SyncQueue item) =>
       item.entityType == 'support_tickets' ||
@@ -39,8 +43,10 @@ class SupportSyncCoordinator {
       _remote.fetchTickets(),
       _remote.fetchMessages(),
     ]);
+    checkCurrent?.call();
 
     await _mergeTickets(userId, results[0], dirtyTicketIds);
+    checkCurrent?.call();
     await _mergeMessages(userId, results[1], pendingMessageIds);
     await reconcilePending(userId);
   }
@@ -100,7 +106,11 @@ class SupportSyncCoordinator {
       );
     }
     if (records.isNotEmpty) {
-      await _isar.writeTxn(() => _isar.supportTicketRecords.putAll(records));
+      await _isar.writeTxn(() async {
+        checkCurrent?.call();
+        await _isar.supportTicketRecords.putAll(records);
+        checkCurrent?.call();
+      });
     }
   }
 
@@ -141,7 +151,11 @@ class SupportSyncCoordinator {
       );
     }
     if (records.isNotEmpty) {
-      await _isar.writeTxn(() => _isar.supportMessageRecords.putAll(records));
+      await _isar.writeTxn(() async {
+        checkCurrent?.call();
+        await _isar.supportMessageRecords.putAll(records);
+        checkCurrent?.call();
+      });
     }
   }
 

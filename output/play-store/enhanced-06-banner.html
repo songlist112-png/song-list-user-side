@@ -1,0 +1,62 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Song List - Google Play Feature Banner</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+  <style>
+    body { margin: 0; padding: 0; font-family: 'Plus Jakarta Sans', sans-serif; }
+    .bg-navy { background-color: #07142C; }
+    .text-cobalt { color: #0C66E4; }
+    .staff-line { opacity: 0.08; stroke: #0C66E4; stroke-width: 1.5; fill: none; }
+    .cobalt-glow {
+      filter: blur(120px);
+      background: radial-gradient(circle, #0C66E4 0%, transparent 70%);
+    }
+  </style>
+<style>body{margin:0}</style></head>
+<body>
+  <div class="w-[1024px] h-[500px] overflow-hidden relative bg-navy text-white flex items-center px-16">
+    
+    <!-- Background Decorative Motif -->
+    <div class="absolute inset-0 pointer-events-none">
+      <svg class="w-full h-full" viewBox="0 0 1024 500">
+        <path class="staff-line" d="M-50 150 Q 300 100 512 250 T 1074 200"></path>
+        <path class="staff-line" d="M-50 180 Q 300 130 512 280 T 1074 230"></path>
+        <path class="staff-line" d="M-50 210 Q 300 160 512 310 T 1074 260"></path>
+        <path class="staff-line" d="M-50 240 Q 300 190 512 340 T 1074 290"></path>
+        <path class="staff-line" d="M-50 270 Q 300 220 512 370 T 1074 320"></path>
+      </svg>
+    </div>
+
+    <!-- Cobalt Glow behind Logo -->
+    <div class="absolute right-12 top-1/2 -translate-y-1/2 w-[400px] h-[400px] cobalt-glow opacity-40"></div>
+
+    <!-- Left Content: Text -->
+    <div class="relative z-10 flex-1">
+      <h1 class="text-[110px] font-extrabold leading-none tracking-tighter mb-4">
+        Song List
+      </h1>
+      <p class="text-[38px] font-light text-slate-300 tracking-tight">
+        Your songs. <span class="text-white/90 font-medium">Ready to play.</span>
+      </p>
+    </div>
+
+    <!-- Right Content: Logo -->
+    <div class="relative z-10 flex-none ml-12">
+      <img 
+        src="https://vgbujcuwptvheqijyjbe.supabase.co/storage/v1/object/public/hmac-uploads/projects/89684146-ecb5-45a5-a9a9-d3ae3f888ba3/brand-assets/song-list-logo/app-logo.png" 
+        alt="Song List Logo" 
+        class="w-[220px] h-[220px] rounded-[48px] shadow-2xl"
+      >
+    </div>
+
+    <!-- Bottom Safe Margin Indicator (Visual Weight) -->
+    <div class="absolute bottom-8 left-16">
+       <div class="w-12 h-1 bg-cobalt/30 rounded-full"></div>
+    </div>
+
+  </div>
+</body></html>
