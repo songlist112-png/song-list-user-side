@@ -25,6 +25,18 @@ class BoardSyncCache {
   final void Function()? checkCurrent;
   bool _currentUserIsAdmin = false;
 
+  Future<bool> needsCatalogFor(SyncStructureDelta delta) async {
+    final activeBoards = delta.boards.where(_isActive);
+    if (activeBoards.isEmpty) return false;
+    final cached = {for (final row in await _localRows()) row.uuid: row};
+    return activeBoards.any((row) {
+      final existing = cached[row['id']];
+      if (existing == null) return true;
+      final board = BoardCodec.decode(existing.document);
+      return board.labels.isEmpty || board.artists.isEmpty;
+    });
+  }
+
   Future<void> applyStructure(
     SyncStructureDelta delta, {
     required bool isInitial,
@@ -74,7 +86,21 @@ class BoardSyncCache {
     for (final row in delta.boards.where(_isActive)) {
       final id = row['id'] as String;
       activeBoardIds.add(id);
-      if (dirtyIds.contains(id)) continue;
+      if (dirtyIds.contains(id)) {
+        final existing = boards[id]!;
+        boards[id] = existing.copyWith(
+          labels: [
+            ...labels.where((label) => !label.canEdit),
+            ...existing.labels.where((label) => label.canEdit),
+          ],
+          artists: [
+            ...artists.where((artist) => !artist.canEdit),
+            ...existing.artists.where((artist) => artist.canEdit),
+          ],
+        );
+        changedIds.add(id);
+        continue;
+      }
       boards[id] = _boardFromRow(
         row,
         columns: columnsByBoard[id] ?? const [],
@@ -195,9 +221,11 @@ class BoardSyncCache {
     Set<String> changedIds,
   ) {
     for (final entry in boards.entries.toList()) {
-      if (dirtyIds.contains(entry.key)) continue;
       final labels = {for (final item in entry.value.labels) item.id: item};
       for (final row in changes) {
+        if (dirtyIds.contains(entry.key) && row['created_by'] == userId) {
+          continue;
+        }
         final id = row['id'] as String;
         if (_isActive(row)) {
           labels[id] = _labelFromRow(row);
@@ -217,9 +245,11 @@ class BoardSyncCache {
     Set<String> changedIds,
   ) {
     for (final entry in boards.entries.toList()) {
-      if (dirtyIds.contains(entry.key)) continue;
       final artists = {for (final item in entry.value.artists) item.id: item};
       for (final row in changes) {
+        if (dirtyIds.contains(entry.key) && row['created_by'] == userId) {
+          continue;
+        }
         final id = row['id'] as String;
         if (_isActive(row)) {
           artists[id] = _artistFromRow(row);

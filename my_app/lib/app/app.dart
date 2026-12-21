@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../core/constants/app_name.dart';
 import '../core/services/screen_capture_protection.dart';
 import '../features/settings/presentation/providers/settings_provider.dart';
 import '../features/subscription/presentation/providers/play_billing_provider.dart';
@@ -60,12 +61,15 @@ class _MyAppState extends ConsumerState<MyApp> with WidgetsBindingObserver {
   @override
   Widget build(BuildContext context) {
     if (usesPlayBilling) ref.watch(playBillingProvider);
+    final darkMode = ref.watch(
+      settingsProvider.select((settings) => settings.valueOrNull?.darkMode),
+    );
     return MaterialApp.router(
       debugShowCheckedModeBanner: false,
-      title: 'Song List',
+      title: appName,
       theme: AppTheme.lightTheme,
       darkTheme: AppTheme.darkTheme,
-      themeMode: ThemeMode.system,
+      themeMode: darkMode == true ? ThemeMode.dark : ThemeMode.light,
       routerConfig: widget.router,
     );
   }

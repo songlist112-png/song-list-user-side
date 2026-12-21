@@ -6,16 +6,20 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../app/theme/app_colors.dart';
 import '../../../../shared/models/artist.dart';
 import '../../../../shared/models/label.dart';
+import '../../../../shared/models/song.dart';
 import '../../../../shared/models/song_column.dart';
 import '../../../../shared/models/song_list.dart';
 import '../../../../shared/widgets/app_snackbar.dart';
 import '../../../settings/domain/entities/user_preferences.dart';
 import '../../../settings/presentation/providers/settings_provider.dart';
+import '../../../songs/presentation/pages/add_edit_song_page.dart';
 import '../../application/board_detail_controller.dart';
 import '../../data/board_repository.dart';
 import '../../data/last_board_store.dart';
 import '../../domain/board_filter.dart';
+import '../../domain/song_reorder.dart';
 import '../providers/search_history_provider.dart';
+import '../widgets/add_column_button.dart';
 import '../widgets/key_filter_bar.dart';
 import '../widgets/magnetic_column_pager.dart';
 import '../widgets/menu_bottom_sheet.dart';
@@ -49,7 +53,11 @@ class _BoardViewPageState extends ConsumerState<BoardViewPage> {
   bool get _globalWideSongColumns =>
       ref.read(settingsProvider).valueOrNull?.wideSongColumns ?? false;
 
-  Widget _buildColumnPage(SongColumn column) {
+  Widget _buildColumnPage(
+    SongColumn column, {
+    required bool canManage,
+    required bool hasFilters,
+  }) {
     final filteredColumn = column.copyWith(
       songs: BoardFilter.songs(
         column.songs,
@@ -66,6 +74,13 @@ class _BoardViewPageState extends ConsumerState<BoardViewPage> {
       expandedSongIds: _expandedSongIds,
       onSongExpansionToggle: _toggleSongExpansion,
       availableLabels: _songList.labels,
+      onAddSong: canManage && !hasFilters
+          ? () => _openSongEditor(column.id)
+          : null,
+      songActions: canManage
+          ? (song) =>
+                _canManageSong(song) ? _songActions(song, column.id) : null
+          : null,
     );
   }
 
@@ -348,6 +363,137 @@ class _BoardViewPageState extends ConsumerState<BoardViewPage> {
     }
   }
 
+  Future<void> _addColumn() async {
+    final name = await showNamePrompt(
+      context,
+      title: 'Add another column',
+      label: 'Column name',
+      actionLabel: 'Add',
+    );
+    if (name == null || !mounted) return;
+    await _mutateSongs(() async {
+      await _repository.createColumn(
+        _songList.id,
+        name,
+        _songList.columns.length,
+      );
+    });
+  }
+
+  void _openSongEditor(String columnId, {Song? song}) {
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      showDragHandle: true,
+      builder: (_) => AddEditSongPage(
+        existingSong: song,
+        availableArtists: _songList.artists
+            .map((artist) => artist.name)
+            .toSet()
+            .toList(),
+        availableLabels: _songList.labels,
+        onAddArtist: _addArtistFromSongEditor,
+        onAddLabel: _showAddLabelDialog,
+        onDownloadAttachment: _repository.downloadAttachment,
+        onSave: (updatedSong) async {
+          if (song == null) {
+            final column = _songList.columns.firstWhere(
+              (item) => item.id == columnId,
+            );
+            await _repository.createSong(
+              columnId,
+              updatedSong,
+              column.songs.length,
+            );
+          } else {
+            await _repository.updateSong(updatedSong);
+          }
+          if (mounted) await _loadBoard(showLoading: false);
+        },
+        onDelete: song == null
+            ? null
+            : () async {
+                await _repository.deleteSong(song.id);
+                if (mounted) await _loadBoard(showLoading: false);
+              },
+      ),
+    );
+  }
+
+  bool _canManageSong(Song song) =>
+      song.canEdit && song.creatorType == SongCreatorType.user;
+
+  Widget _songActions(Song song, String columnId) {
+    final columns = _songList.columns;
+    final source = columns.firstWhere((column) => column.id == columnId);
+    final songs = source.songs;
+    final index = songs.indexWhere((item) => item.id == song.id);
+    final canArrange = songs.every(_canManageSong);
+    final destinations = columns
+        .where(
+          (column) =>
+              column.id != columnId && column.songs.every(_canManageSong),
+        )
+        .toList();
+    void reorder(int target) => _mutateSongs(
+      () => _repository.reorderSongs(reorderSongsByIndex(songs, index, target)),
+    );
+
+    return PopupMenuButton<VoidCallback>(
+      tooltip: 'Manage ${song.title}',
+      onSelected: (action) => action(),
+      itemBuilder: (_) => [
+        PopupMenuItem(
+          value: () => _openSongEditor(columnId, song: song),
+          child: const Text('Edit song'),
+        ),
+        if (canArrange && index > 0)
+          PopupMenuItem(
+            value: () => reorder(index - 1),
+            child: const Text('Move up'),
+          ),
+        if (canArrange && index + 1 < songs.length)
+          PopupMenuItem(
+            value: () => reorder(index + 1),
+            child: const Text('Move down'),
+          ),
+        if (canArrange && destinations.isNotEmpty)
+          PopupMenuItem(
+            value: () => _moveSong(song, destinations),
+            child: const Text('Move to another column'),
+          ),
+      ],
+    );
+  }
+
+  Future<void> _moveSong(Song song, List<SongColumn> destinations) async {
+    final destination = await showDialog<String>(
+      context: context,
+      builder: (context) => SimpleDialog(
+        title: const Text('Move to another column'),
+        children: [
+          for (final column in destinations)
+            SimpleDialogOption(
+              onPressed: () => Navigator.pop(context, column.id),
+              child: Text(column.title),
+            ),
+        ],
+      ),
+    );
+    if (destination == null || !mounted) return;
+    await _mutateSongs(() => _repository.moveSong(song.id, destination));
+  }
+
+  Future<void> _mutateSongs(Future<void> Function() mutate) async {
+    try {
+      await mutate();
+      if (mounted) await _loadBoard(showLoading: false);
+    } catch (error) {
+      if (mounted) _showError(error);
+    }
+  }
+
   void _setViewMode(bool enabled) {
     if (!mounted || _globalViewMode == enabled) return;
     unawaited(_updateViewMode(enabled));
@@ -466,6 +612,20 @@ class _BoardViewPageState extends ConsumerState<BoardViewPage> {
     } on Exception catch (error) {
       if (mounted) _showError(error);
     }
+  }
+
+  Future<String?> _addArtistFromSongEditor() async {
+    final name = await showNamePrompt(
+      context,
+      title: 'Add Artist',
+      label: 'Artist name',
+      actionLabel: 'Add',
+    );
+    if (name == null || !mounted) return null;
+    for (final artist in _songList.artists) {
+      if (artist.name.toLowerCase() == name.toLowerCase()) return artist.name;
+    }
+    return (await _saveArtist(name)).name;
   }
 
   Future<Artist> _saveArtist(String name, [Artist? existing]) async {
@@ -832,9 +992,16 @@ class _BoardViewPageState extends ConsumerState<BoardViewPage> {
         _activeAccidental != null ||
         _searchQuery.isNotEmpty;
     final preferences = settingsState.valueOrNull ?? const UserPreferences();
+    final canManage =
+        _songList.canEdit &&
+        _songList.creatorType == BoardCreatorType.user &&
+        !preferences.viewMode;
     final viewportFraction = preferences.wideSongColumns
         ? MagneticColumnPager.wideViewportFraction
         : MagneticColumnPager.normalViewportFraction;
+    final addColumn = canManage && !_isSearchMode
+        ? AddColumnButton(onTap: _addColumn)
+        : null;
 
     return Scaffold(
       backgroundColor: AppColors.bg,
@@ -882,8 +1049,8 @@ class _BoardViewPageState extends ConsumerState<BoardViewPage> {
                   icon: const Icon(Icons.search, size: 22),
                   onPressed: _showSearch,
                 ),
-                // Menu (three dots)
                 IconButton(
+                  tooltip: 'Board settings',
                   icon: const Icon(Icons.more_vert, size: 22),
                   onPressed: _showMenu,
                 ),
@@ -966,13 +1133,20 @@ class _BoardViewPageState extends ConsumerState<BoardViewPage> {
                                     ),
                                     const SizedBox(height: 16),
                                     const Text(
-                                      'No song lists yet',
+                                      'No columns yet',
                                       style: TextStyle(
                                         fontSize: 18,
                                         fontWeight: FontWeight.w600,
                                         color: Colors.white,
                                       ),
                                     ),
+                                    if (addColumn != null) ...[
+                                      const SizedBox(height: 12),
+                                      FractionallySizedBox(
+                                        widthFactor: viewportFraction,
+                                        child: addColumn,
+                                      ),
+                                    ],
                                   ],
                                 ),
                               )
@@ -985,9 +1159,13 @@ class _BoardViewPageState extends ConsumerState<BoardViewPage> {
                                 ? null
                                 : matchingColumnIndex,
                             viewportFraction: viewportFraction,
+                            trailing: addColumn,
                             itemCount: filteredColumns.length,
-                            itemBuilder: (_, index) =>
-                                _buildColumnPage(filteredColumns[index]),
+                            itemBuilder: (_, index) => _buildColumnPage(
+                              filteredColumns[index],
+                              canManage: canManage,
+                              hasFilters: hasFilters,
+                            ),
                             onPageChanged: hasFilters
                                 ? null
                                 : (index) {

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../../shared/models/label.dart';
+import '../../../../shared/models/song.dart';
 import '../../../../shared/models/song_column.dart';
 import 'song_card_widget.dart';
 
@@ -12,6 +13,8 @@ class SongColumnWidget extends StatefulWidget {
   final double? width;
   final Set<String>? expandedSongIds;
   final ValueChanged<String>? onSongExpansionToggle;
+  final VoidCallback? onAddSong;
+  final Widget? Function(Song)? songActions;
 
   const SongColumnWidget({
     super.key,
@@ -22,6 +25,8 @@ class SongColumnWidget extends StatefulWidget {
     this.width,
     this.expandedSongIds,
     this.onSongExpansionToggle,
+    this.onAddSong,
+    this.songActions,
   }) : assert(
          (expandedSongIds == null) == (onSongExpansionToggle == null),
          'Expanded song IDs and their toggle callback must be provided together.',
@@ -62,7 +67,7 @@ class _SongColumnWidgetState extends State<SongColumnWidget> {
         primary: false,
         shrinkWrap: true,
         padding: const EdgeInsets.symmetric(horizontal: 8),
-        itemCount: songs.length + 1,
+        itemCount: songs.length + (widget.onAddSong == null ? 1 : 2),
         itemBuilder: (context, index) {
           if (index == 0) {
             return Padding(
@@ -77,6 +82,16 @@ class _SongColumnWidgetState extends State<SongColumnWidget> {
               ),
             );
           }
+          if (index > songs.length) {
+            return Align(
+              alignment: Alignment.centerLeft,
+              child: TextButton.icon(
+                onPressed: widget.onAddSong,
+                icon: const Icon(Icons.add),
+                label: const Text('Add song'),
+              ),
+            );
+          }
           final song = songs[index - 1];
           return Padding(
             key: ValueKey(song.id),
@@ -87,6 +102,7 @@ class _SongColumnWidgetState extends State<SongColumnWidget> {
               showBpm: widget.showBpm,
               isExpanded: expandedSongIds.contains(song.id),
               availableLabels: widget.availableLabels,
+              actions: widget.songActions?.call(song),
               onTap: song.displayedLyrics?.isNotEmpty == true
                   ? () => _toggleSongExpansion(song.id)
                   : null,

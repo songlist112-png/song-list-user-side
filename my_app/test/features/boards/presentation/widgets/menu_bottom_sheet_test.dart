@@ -4,6 +4,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:my_app/app/theme/app_colors.dart';
 import 'package:my_app/app/theme/app_theme.dart';
 import 'package:my_app/features/boards/presentation/widgets/menu_bottom_sheet.dart';
+import 'package:my_app/features/settings/domain/entities/user_preferences.dart';
+import 'package:my_app/features/settings/domain/repositories/settings_repository.dart';
+import 'package:my_app/features/settings/presentation/providers/settings_provider.dart';
 import 'package:my_app/shared/models/artist.dart';
 
 void main() {
@@ -11,7 +14,7 @@ void main() {
     tester,
   ) async {
     await tester.pumpWidget(
-      ProviderScope(
+      _withSettings(
         child: MaterialApp(
           home: MenuBottomSheet(
             showArtist: true,
@@ -52,7 +55,7 @@ void main() {
     tester,
   ) async {
     await tester.pumpWidget(
-      ProviderScope(
+      _withSettings(
         child: MaterialApp(
           home: MenuBottomSheet(
             readOnly: true,
@@ -77,11 +80,41 @@ void main() {
       ),
     );
 
+    await tester.pumpAndSettle();
     final switches = tester.widgetList<Switch>(find.byType(Switch)).toList();
-    expect(switches, hasLength(4));
+    expect(switches, hasLength(5));
     expect(switches.every((control) => control.onChanged != null), isTrue);
     expect(find.text('Add Artist'), findsNothing);
     expect(find.byTooltip('Edit'), findsNothing);
+  });
+
+  testWidgets('dark mode switch reads and saves the shared preference', (
+    tester,
+  ) async {
+    final repository = _SettingsRepository(
+      preferences: const UserPreferences(darkMode: true),
+    );
+    await tester.pumpWidget(
+      _withSettings(
+        repository: repository,
+        child: MaterialApp(home: _buildMenuBottomSheet()),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final tile = find.widgetWithText(SwitchListTile, 'Dark Mode');
+    expect(tile, findsOneWidget);
+    expect(tester.widget<SwitchListTile>(tile).value, isTrue);
+
+    await tester.tap(find.text('Dark Mode'));
+    await tester.pumpAndSettle();
+    expect(tester.widget<SwitchListTile>(tile).value, isFalse);
+    expect(repository.preferences.darkMode, isFalse);
+
+    await tester.tap(find.text('Dark Mode'));
+    await tester.pumpAndSettle();
+    expect(tester.widget<SwitchListTile>(tile).value, isTrue);
+    expect(repository.preferences.darkMode, isTrue);
   });
 
   testWidgets('menu follows changes to system appearance', (tester) async {
@@ -90,7 +123,7 @@ void main() {
     addTearDown(dispatcher.clearPlatformBrightnessTestValue);
 
     await tester.pumpWidget(
-      ProviderScope(
+      _withSettings(
         child: MaterialApp(
           theme: AppTheme.lightTheme,
           darkTheme: AppTheme.darkTheme,
@@ -113,7 +146,7 @@ void main() {
   testWidgets('view mode toggle reports changes', (tester) async {
     bool? viewMode;
     await tester.pumpWidget(
-      ProviderScope(
+      _withSettings(
         child: MaterialApp(
           home: MenuBottomSheet(
             showArtist: true,
@@ -147,7 +180,7 @@ void main() {
   testWidgets('wide columns toggle reports changes', (tester) async {
     bool? wideColumns;
     await tester.pumpWidget(
-      ProviderScope(
+      _withSettings(
         child: MaterialApp(
           home: MenuBottomSheet(
             showArtist: true,
@@ -191,7 +224,7 @@ void main() {
       addTearDown(tester.view.resetPhysicalSize);
 
       await tester.pumpWidget(
-        ProviderScope(child: MaterialApp(home: _buildMenuBottomSheet())),
+        _withSettings(child: MaterialApp(home: _buildMenuBottomSheet())),
       );
 
       final viewModeSwitch = find.byType(Switch).first;
@@ -232,3 +265,30 @@ MenuBottomSheet _buildMenuBottomSheet() => MenuBottomSheet(
   onUpdateLabel: (_) {},
   onRemoveLabel: (_) async {},
 );
+
+Widget _withSettings({
+  required Widget child,
+  _SettingsRepository? repository,
+}) => ProviderScope(
+  overrides: [
+    settingsRepositoryProvider.overrideWithValue(
+      repository ?? _SettingsRepository(),
+    ),
+  ],
+  child: child,
+);
+
+class _SettingsRepository implements SettingsRepository {
+  _SettingsRepository({this.preferences = const UserPreferences()});
+
+  UserPreferences preferences;
+
+  @override
+  Future<UserPreferences> load({bool preferRemote = false}) async =>
+      preferences;
+
+  @override
+  Future<void> save(UserPreferences preferences) async {
+    this.preferences = preferences;
+  }
+}

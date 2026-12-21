@@ -417,7 +417,7 @@ class _MembershipView {
     }
 
     if (state.status == SubscriptionGateStatus.entitled &&
-        entitlement?.status == SubscriptionStatus.active) {
+        entitlement?.isAppTrial == false) {
       return _MembershipView(
         statusLabel: 'Subscribed',
         planLabel: 'Song List Premium',
@@ -441,9 +441,12 @@ class _MembershipView {
     }
 
     if (state.status == SubscriptionGateStatus.expired) {
-      return const _MembershipView(
+      return _MembershipView(
         statusLabel: 'Not subscribed',
         planLabel: 'No active plan',
+        detail: entitlement?.status == SubscriptionStatus.pastDue
+            ? 'Payment failed for your website subscription. Update your payment method on the website to restore access.'
+            : null,
         icon: Icons.money_off_csred_rounded,
         color: Color(0xFFC62828),
         isSubscribed: false,

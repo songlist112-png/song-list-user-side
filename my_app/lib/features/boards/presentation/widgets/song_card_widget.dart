@@ -16,6 +16,7 @@ class SongCardWidget extends StatelessWidget {
   final bool showBpm;
   final bool isExpanded;
   final VoidCallback? onTap;
+  final Widget? actions;
   final List<Label> availableLabels;
 
   const SongCardWidget({
@@ -25,6 +26,7 @@ class SongCardWidget extends StatelessWidget {
     this.showBpm = false,
     this.isExpanded = false,
     this.onTap,
+    this.actions,
     this.availableLabels = const [],
   });
 
@@ -89,6 +91,7 @@ class SongCardWidget extends StatelessWidget {
                           color: colors.onSurfaceVariant,
                         ),
                       ],
+                      ?actions,
                     ],
                   ),
                   if (song.hasPersonalEdit ||

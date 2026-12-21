@@ -17,6 +17,12 @@ test("grants verified active access and requires acknowledgement", () => {
       active: true,
       expiresAt: "2026-12-17T00:00:00.000Z",
       acknowledge: true,
+      billingDetails: {
+        startedAt: null,
+        testPurchase: false,
+        autoRenews: false,
+        planPrice: null,
+      },
     },
   );
 });
@@ -98,4 +104,37 @@ test("account binding uses deterministic SHA-256 without email", async () => {
   assert.match(await accountId("user-id"), /^[0-9a-f]{64}$/);
   assert.equal(await accountId("user-id"), await accountId("user-id"));
   assert.notEqual(await accountId("user-id"), await accountId("other-id"));
+});
+
+test("reads Play test flags, exact dates, auto-renewal and regional recurring price", () => {
+  const result = verifiedSubscription(
+    {
+      ...payload("SUBSCRIPTION_STATE_EXPIRED"),
+      startTime: "2026-11-26T18:22:17.756Z",
+      testPurchase: {},
+      lineItems: [{
+        productId: "premium",
+        expiryTime: "2026-11-26T18:57:18.269Z",
+        autoRenewingPlan: {
+          autoRenewEnabled: true,
+          recurringPrice: {
+            currencyCode: "PHP",
+            units: "2150",
+            nanos: 500000000,
+          },
+        },
+      }],
+    },
+    "premium",
+    "account-hash",
+    new Date("2026-11-27T00:00:00Z"),
+  );
+  assert.equal(result.active, false);
+  assert.equal(result.expiresAt, "2026-11-26T18:57:18.269Z");
+  assert.deepEqual(result.billingDetails, {
+    startedAt: "2026-11-26T18:22:17.756Z",
+    testPurchase: true,
+    autoRenews: true,
+    planPrice: { amount: 2150.5, currency: "PHP" },
+  });
 });

@@ -156,10 +156,18 @@ class SyncRemoteDataSource {
       return;
     }
     if (item.operation == 'delete') {
-      await _client
+      final deletion = _client
           .from(item.entityType)
           .update({'deleted': true})
           .eq('id', item.entityId);
+      if (item.entityType == 'songs') {
+        final deleted = await deletion.select('id').maybeSingle();
+        if (deleted == null) {
+          throw StateError('Song deletion was not confirmed');
+        }
+      } else {
+        await deletion;
+      }
       return;
     }
     if (item.operation == 'reorder') {
@@ -229,7 +237,8 @@ class SyncRemoteDataSource {
           (await _client
                       .from('artists')
                       .select('id')
-                      .ilike('name', artistName.trim())
+                      .eq('name', artistName.trim())
+                      .eq('deleted', false)
                       .limit(1)
                   as List)
               .cast<Map<String, dynamic>>();

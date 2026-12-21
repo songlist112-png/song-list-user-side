@@ -75,17 +75,17 @@ class OfflineBoardRepository implements BoardRepository {
 
   @override
   Future<List<SongList>> fetchBoards() async {
+    final boards = await _cachedBoards();
+    final edits = await _personalEditsBySong();
+    return boards.map((board) => _overlayPersonalEdits(board, edits)).toList();
+  }
+
+  Future<List<SongList>> _cachedBoards() async {
     final rows = await _isar.cachedBoards
         .filter()
         .accountIdEqualTo(_requiredUserId)
         .findAll();
-    final edits = await _personalEditsBySong();
-    final boards = rows
-        .map(
-          (row) =>
-              _overlayPersonalEdits(BoardCodec.decode(row.document), edits),
-        )
-        .toList();
+    final boards = rows.map((row) => BoardCodec.decode(row.document)).toList();
     boards.sort((a, b) => a.createdAt.compareTo(b.createdAt));
     return boards;
   }
@@ -106,11 +106,21 @@ class OfflineBoardRepository implements BoardRepository {
 
   @override
   Future<SongList> createBoard(String name) async {
+    final accountId = _requiredUserId;
+    final boards = await _cachedBoards();
     final now = DateTime.now().toUtc();
     final board = SongList(
       id: _uuid.v4(),
-      ownerId: _requiredUserId,
+      ownerId: accountId,
       name: name.trim(),
+      artists: {
+        for (final board in boards)
+          for (final artist in board.artists) artist.id: artist,
+      }.values.toList(),
+      labels: {
+        for (final board in boards)
+          for (final label in board.labels) label.id: label,
+      }.values.toList(),
       createdAt: now,
     );
     await _saveAndQueue(
@@ -240,8 +250,15 @@ class OfflineBoardRepository implements BoardRepository {
 
   @override
   Future<Song> updateSong(Song song) async {
-    final saved = _withAttachmentIds(song);
-    final location = await _songLocation(saved.id);
+    final location = await _ownedSongLocation(song.id);
+    final original = location.$2.songs[location.$3];
+    final saved = _withAttachmentIds(
+      song.copyWith(
+        createdBy: original.createdBy,
+        creatorType: original.creatorType,
+        canEdit: original.canEdit,
+      ),
+    );
     await _mutate(
       location.$1.id,
       (board) => board.copyWith(
@@ -265,7 +282,7 @@ class OfflineBoardRepository implements BoardRepository {
 
   @override
   Future<void> deleteSong(String id) async {
-    final location = await _songLocation(id);
+    final location = await _ownedSongLocation(id);
     await _mutate(
       location.$1.id,
       (board) => board.copyWith(
@@ -294,7 +311,6 @@ class OfflineBoardRepository implements BoardRepository {
       onError: (Object _, StackTrace _) {},
     );
     await operation;
-    onSyncNeeded?.call();
   }
 
   @override
@@ -307,7 +323,6 @@ class OfflineBoardRepository implements BoardRepository {
       onError: (Object _, StackTrace _) {},
     );
     await operation;
-    onSyncNeeded?.call();
   }
 
   Future<void> _persistSongMove(
@@ -321,7 +336,7 @@ class OfflineBoardRepository implements BoardRepository {
       throw StateError('Only songs on your board can be moved');
     }
     final song = sourceColumn.songs.firstWhere((item) => item.id == songId);
-    if (!song.canEdit || sourceColumn.songs.any((item) => !item.canEdit)) {
+    if (!sourceColumn.songs.every(_canChangeSong)) {
       throw StateError('Only user-owned songs can be moved');
     }
     if (sourceColumn.id == destinationColumnId) return;
@@ -330,7 +345,7 @@ class OfflineBoardRepository implements BoardRepository {
       (column) => column.id == destinationColumnId,
       orElse: () => throw StateError('Destination column not found'),
     );
-    if (destinationColumn.songs.any((item) => !item.canEdit)) {
+    if (!destinationColumn.songs.every(_canChangeSong)) {
       throw StateError('Cannot move songs into an admin-song column');
     }
     final sourceSongs = sourceColumn.songs
@@ -373,7 +388,7 @@ class OfflineBoardRepository implements BoardRepository {
   Future<void> _persistSongOrder(List<Song> songs) async {
     final location = await _songLocation(songs.first.id);
     final currentSongs = location.$2.songs;
-    if (currentSongs.any((song) => !song.canEdit)) {
+    if (!currentSongs.every(_canChangeSong)) {
       throw StateError('Only user-owned songs can be reordered');
     }
     final ids = songs.map((song) => song.id).toList();
@@ -383,13 +398,16 @@ class OfflineBoardRepository implements BoardRepository {
         !currentIds.containsAll(ids)) {
       throw StateError('Reorder must contain every song exactly once');
     }
+    final songsById = {for (final song in currentSongs) song.id: song};
     await _mutate(
       location.$1.id,
       (board) => board.copyWith(
         columns: board.columns
             .map(
               (column) => column.id == location.$2.id
-                  ? column.copyWith(songs: songs)
+                  ? column.copyWith(
+                      songs: [for (final id in ids) songsById[id]!],
+                    )
                   : column,
             )
             .toList(),
@@ -535,6 +553,7 @@ class OfflineBoardRepository implements BoardRepository {
       await _isar.cachedBoards.put(row);
       await _putQueue(entityType, entityId, operation, payload);
     });
+    onSyncNeeded?.call();
   }
 
   Future<void> _saveAndQueue(
@@ -645,6 +664,21 @@ class OfflineBoardRepository implements BoardRepository {
     }
     throw StateError('Local song not found');
   }
+
+  Future<(SongList, SongColumn, int)> _ownedSongLocation(String id) async {
+    final location = await _songLocation(id);
+    _requireOwnedBoard(location.$1);
+    final song = location.$2.songs[location.$3];
+    if (!_canChangeSong(song)) {
+      throw StateError('Only the song owner can change this song');
+    }
+    return location;
+  }
+
+  bool _canChangeSong(Song song) =>
+      song.canEdit &&
+      (song.createdBy == _requiredUserId ||
+          (song.createdBy == null && song.creatorType == SongCreatorType.user));
 
   Song _withAttachmentIds(Song song) => song.copyWith(
     attachments: song.attachments

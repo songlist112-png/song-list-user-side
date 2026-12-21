@@ -150,3 +150,9 @@ Deploy `supabase/migrations/20260819000000_incremental_batched_sync.sql`
 before releasing a client that uses this protocol. The migration adds the
 secure pull RPCs, cursor indexes, tombstone ownership, and relationship
 triggers required for complete incremental updates.
+
+Regular users can add columns and manage their own songs inside personal boards.
+Open **Board settings** to see available artists and labels, including entries
+from the admin catalog. Apply
+`supabase/migrations/20261127070000_allow_owned_private_song_management.sql`
+before releasing the client with personal song editing.

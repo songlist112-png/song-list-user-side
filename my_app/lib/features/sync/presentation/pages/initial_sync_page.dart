@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../core/constants/app_name.dart';
 import '../../../../core/services/sync_service.dart';
 
 class InitialSyncPage extends StatelessWidget {
@@ -319,7 +320,7 @@ class _BrandMark extends StatelessWidget {
           child: FittedBox(
             fit: BoxFit.scaleDown,
             child: Text(
-              'Song List',
+              appName,
               maxLines: 1,
               style: TextStyle(
                 color: colors.onSurface,

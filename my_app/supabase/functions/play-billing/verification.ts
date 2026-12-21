@@ -13,7 +13,12 @@ export function verifiedSubscription(
   productId: string,
   expectedAccount: string,
   now = new Date(),
-): { active: boolean; expiresAt: string; acknowledge: boolean } {
+): {
+  active: boolean;
+  expiresAt: string;
+  acknowledge: boolean;
+  billingDetails: ReturnType<typeof billingDetails>;
+} {
   if (!payload || typeof payload !== "object" || Array.isArray(payload)) {
     throw new Error("Invalid subscription response");
   }
@@ -46,8 +51,49 @@ export function verifiedSubscription(
     ].includes(subscription.subscriptionState) && expiry > now;
   return {
     active,
+    billingDetails: billingDetails(subscription, matching[0].autoRenewingPlan),
     expiresAt: expiry.toISOString(),
     acknowledge: active &&
       subscription.acknowledgementState === "ACKNOWLEDGEMENT_STATE_PENDING",
   };
+}
+
+function billingDetails(subscription: Record<string, unknown>, plan: unknown) {
+  const autoRenewingPlan = asRecord(plan);
+  const startedAt = typeof subscription.startTime === "string"
+    ? Date.parse(subscription.startTime)
+    : NaN;
+  return {
+    startedAt: Number.isFinite(startedAt)
+      ? new Date(startedAt).toISOString()
+      : null,
+    testPurchase: Object.hasOwn(subscription, "testPurchase"),
+    autoRenews: autoRenewingPlan?.autoRenewEnabled === true,
+    planPrice: playPlanPrice(autoRenewingPlan?.recurringPrice),
+  };
+}
+
+function playPlanPrice(value: unknown) {
+  const price = asRecord(value);
+  const currency = price?.currencyCode;
+  const units = price?.units ?? "0";
+  const nanos = price?.nanos ?? 0;
+  if (
+    typeof currency !== "string" || !/^[A-Z]{3}$/.test(currency) ||
+    typeof units !== "string" || !/^\d+$/.test(units) ||
+    typeof nanos !== "number" || !Number.isInteger(nanos) || nanos < 0 ||
+    nanos >= 1e9
+  ) {
+    return null;
+  }
+  const whole = Number(units);
+  return Number.isSafeInteger(whole)
+    ? { amount: whole + nanos / 1e9, currency }
+    : null;
+}
+
+function asRecord(value: unknown): Record<string, unknown> | null {
+  return value && typeof value === "object" && !Array.isArray(value)
+    ? value as Record<string, unknown>
+    : null;
 }

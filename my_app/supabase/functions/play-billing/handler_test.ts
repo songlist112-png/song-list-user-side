@@ -132,6 +132,12 @@ test("checkout persists before acknowledgement and reconciles access after resta
   assert.deepEqual(await response.json(), { verified: true, active: true });
   assert.equal(record.p_user_id, "user-1");
   assert.equal(record.p_active, true);
+  assert.deepEqual(record.p_billing_details, {
+    startedAt: null,
+    testPurchase: false,
+    autoRenews: false,
+    planPrice: null,
+  });
   assert(
     calls.some((url) => url.includes("/applications/com.takas.songlistapp/")),
   );
@@ -151,6 +157,54 @@ test("checkout persists before acknowledgement and reconciles access after resta
   assert.deepEqual(await reconciled.json(), { verified: true, active: false });
   assert.equal(record.p_active, false);
   assert.equal(calls.filter((url) => url.endsWith(":acknowledge")).length, 1);
+});
+
+test("Play purchase during an active Stripe subscription is flagged, not refused", async () => {
+  const bound = await accountId("user-1");
+  const warnings: string[] = [];
+  const realWarn = console.warn;
+  console.warn = (message: string) => warnings.push(message);
+  globalThis.fetch = (input) => {
+    const url = String(input);
+    if (url.endsWith("/auth/v1/user")) {
+      return Promise.resolve(Response.json({ id: "user-1" }));
+    }
+    if (url === "https://oauth2.googleapis.com/token") {
+      return Promise.resolve(Response.json({ access_token: "google-token" }));
+    }
+    if (url.includes("/subscriptionsv2/")) {
+      return Promise.resolve(Response.json({
+        subscriptionState: "SUBSCRIPTION_STATE_ACTIVE",
+        acknowledgementState: "ACKNOWLEDGEMENT_STATE_ACKNOWLEDGED",
+        externalAccountIdentifiers: { obfuscatedExternalAccountId: bound },
+        lineItems: [
+          { productId: "premium", expiryTime: "2099-01-01T00:00:00Z" },
+        ],
+      }));
+    }
+    if (url.endsWith("/rpc/record_play_subscription")) {
+      return Promise.resolve(Response.json(null));
+    }
+    if (url.includes("/rest/v1/subscriptions?")) {
+      return Promise.resolve(Response.json([
+        { status: "active", stripe_subscription_id: "sub_web" },
+      ]));
+    }
+    throw new Error("Unexpected network call");
+  };
+  try {
+    const response = await handler(
+      request({ productId: "premium", purchaseToken: "token" }),
+    );
+    assert.equal(response.status, 200);
+    assert.deepEqual(await response.json(), { verified: true, active: true });
+  } finally {
+    console.warn = realWarn;
+  }
+  assert.deepEqual(warnings.map((warning) => JSON.parse(warning)), [
+    { event: "play_purchase_with_active_stripe", account: bound },
+  ]);
+  assert(!warnings.join().includes("user-1"));
 });
 
 test("another account cannot claim token and internal errors stay redacted", async () => {

@@ -15,6 +15,7 @@ import '../../database/local/models/sync_metadata.dart';
 import '../../database/local/models/sync_queue.dart';
 import '../../database/remote/datasources/profile_remote_datasource.dart';
 import '../../database/remote/datasources/song_remote_datasource.dart';
+import '../../database/remote/models/sync_pull_models.dart';
 import '../../features/boards/data/board_codec.dart';
 import '../../features/settings/data/settings_sync_coordinator.dart';
 import '../../features/settings/data/datasources/remote_settings_datasource.dart';
@@ -114,7 +115,7 @@ class _SyncRun {
 }
 
 class SyncService {
-  static const syncVersion = 3;
+  static const syncVersion = 4;
   static const initialSongBatchSize = 500;
 
   SyncService({
@@ -521,13 +522,30 @@ class SyncService {
     );
     final isResumingInitialPage =
         isInitial && metadata.songCursorUpdatedAt != null;
-    final structure = await _activeRun.remote.fetchStructureDelta(
+    var structure = await _activeRun.remote.fetchStructureDelta(
       since: isInitial ? null : metadata.lastSync,
       until: upperBound,
     );
     _activeRun.session.checkCurrent();
+    if (!isInitial && await cache.needsCatalogFor(structure)) {
+      // A new board can arrive after the catalog's last change, including when
+      // there was no board on this device to cache that catalog.
+      _activeRun.session.checkCurrent();
+      final catalog = await _activeRun.remote.fetchStructureDelta(
+        until: upperBound,
+      );
+      _activeRun.session.checkCurrent();
+      structure = SyncStructureDelta(
+        currentUserIsAdmin: structure.currentUserIsAdmin,
+        boards: structure.boards,
+        columns: structure.columns,
+        labels: [...catalog.labels, ...structure.labels],
+        artists: [...catalog.artists, ...structure.artists],
+        tombstones: structure.tombstones,
+      );
+    }
     if (!structure.currentUserIsAdmin) {
-      await _archiveLegacySongWrites(userId);
+      await _archiveLegacyPersonalEdits(userId);
     }
     await cache.applyStructure(
       structure,
@@ -676,17 +694,12 @@ class SyncService {
     _activeRun.session.checkCurrent();
   }
 
-  Future<void> _archiveLegacySongWrites(String userId) async {
+  Future<void> _archiveLegacyPersonalEdits(String userId) async {
     final writes = await _isar.syncQueues
         .filter()
         .userIdEqualTo(userId)
         .statusEqualTo('pending')
-        .group(
-          (query) => query
-              .entityTypeEqualTo('songs')
-              .or()
-              .entityTypeEqualTo('user_song_edits'),
-        )
+        .entityTypeEqualTo('user_song_edits')
         .findAll();
     if (writes.isEmpty) return;
     for (final item in writes) {

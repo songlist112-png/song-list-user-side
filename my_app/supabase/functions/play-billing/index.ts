@@ -148,6 +148,7 @@ Deno.serve(async (request: Request) => {
           p_product: purchase.product_id,
           p_expiry: result.expiresAt,
           p_active: result.active,
+          p_billing_details: result.billingDetails,
           p_verified_at: verifiedAt,
         }),
       });
@@ -159,6 +160,28 @@ Deno.serve(async (request: Request) => {
         );
       }
       active ||= result.active;
+    }
+    if (isPurchase && active) {
+      // The app hides Play checkout for Stripe subscribers; flag any purchase that
+      // still overlaps so support can refund. Best effort: never fails the purchase.
+      try {
+        const [website] = await database(
+          `subscriptions?user_id=eq.${
+            encodeURIComponent(user.id)
+          }&select=status,stripe_subscription_id`,
+        );
+        if (
+          website?.stripe_subscription_id &&
+          ["active", "trial", "past_due"].includes(website.status)
+        ) {
+          console.warn(JSON.stringify({
+            event: "play_purchase_with_active_stripe",
+            account: expectedAccount,
+          }));
+        }
+      } catch {
+        console.warn("Stripe overlap check unavailable");
+      }
     }
     return reply(200, { verified: true, active });
   } catch {

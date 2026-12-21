@@ -38,6 +38,23 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
         data: (preferences) => ListView(
           padding: const EdgeInsets.all(20),
           children: [
+            const _SectionTitle('APPEARANCE'),
+            const SizedBox(height: 10),
+            Card(
+              clipBehavior: Clip.antiAlias,
+              child: SwitchListTile.adaptive(
+                secondary: const Icon(Icons.dark_mode_outlined),
+                title: const Text('Dark Mode'),
+                value: preferences.darkMode,
+                onChanged: (enabled) => _updatePreference(
+                  () => ref
+                      .read(settingsProvider.notifier)
+                      .updateDarkMode(enabled),
+                  'Dark Mode',
+                ),
+              ),
+            ),
+            const SizedBox(height: 24),
             const _SectionTitle('BOARD DISPLAY'),
             const SizedBox(height: 10),
             Card(

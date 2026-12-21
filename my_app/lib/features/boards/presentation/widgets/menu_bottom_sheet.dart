@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../app/theme/app_colors.dart';
 import '../../../../shared/models/artist.dart';
 import '../../../../shared/models/label.dart';
+import '../../../settings/presentation/providers/settings_provider.dart';
 import '../../application/board_detail_controller.dart';
 
 class MenuBottomSheet extends ConsumerStatefulWidget {
@@ -61,6 +62,7 @@ class _MenuBottomSheetState extends ConsumerState<MenuBottomSheet> {
   late bool _showBpm;
   late bool _viewMode;
   late bool _wideColumns;
+  bool _savingDarkMode = false;
 
   ColorScheme get _colors => Theme.of(context).colorScheme;
   bool get _canManage => !widget.readOnly && !_viewMode;
@@ -78,6 +80,9 @@ class _MenuBottomSheetState extends ConsumerState<MenuBottomSheet> {
   Widget build(BuildContext context) {
     final bottomPadding = MediaQuery.of(context).viewInsets.bottom + 20;
     final isMutating = ref.watch(boardDetailIsMutatingProvider);
+    final darkMode = ref.watch(
+      settingsProvider.select((settings) => settings.valueOrNull?.darkMode),
+    );
 
     return Scaffold(
       backgroundColor: _colors.surface,
@@ -159,7 +164,6 @@ class _MenuBottomSheetState extends ConsumerState<MenuBottomSheet> {
                     title: 'DISPLAY SETTINGS',
                     child: Container(
                       decoration: BoxDecoration(
-                        color: _colors.surface,
                         borderRadius: BorderRadius.circular(12),
                         border: Border.all(
                           color: _colors.outline.withValues(alpha: 0.5),
@@ -199,6 +203,29 @@ class _MenuBottomSheetState extends ConsumerState<MenuBottomSheet> {
                             value: _showBpm,
                             onChanged: (value) =>
                                 unawaited(_changeShowBpm(value)),
+                          ),
+                          _buildDivider(),
+                          SwitchListTile(
+                            contentPadding: const EdgeInsets.symmetric(
+                              horizontal: 16,
+                            ),
+                            secondary: Container(
+                              padding: const EdgeInsets.all(8),
+                              decoration: BoxDecoration(
+                                color: AppColors.accent.withValues(alpha: 0.1),
+                                borderRadius: BorderRadius.circular(8),
+                              ),
+                              child: Icon(
+                                Icons.dark_mode_outlined,
+                                size: 20,
+                                color: AppColors.accent,
+                              ),
+                            ),
+                            title: const Text('Dark Mode'),
+                            value: darkMode ?? false,
+                            onChanged: darkMode == null || _savingDarkMode
+                                ? null
+                                : (value) => unawaited(_changeDarkMode(value)),
                           ),
                         ],
                       ),
@@ -314,6 +341,22 @@ class _MenuBottomSheetState extends ConsumerState<MenuBottomSheet> {
   void _changeWideColumns(bool value) {
     setState(() => _wideColumns = value);
     widget.onWideColumnsChanged(value);
+  }
+
+  Future<void> _changeDarkMode(bool value) async {
+    if (_savingDarkMode) return;
+    setState(() => _savingDarkMode = true);
+    try {
+      await ref.read(settingsProvider.notifier).updateDarkMode(value);
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Could not save Dark Mode setting.')),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _savingDarkMode = false);
+    }
   }
 
   Widget _buildSection({required String title, required Widget child}) {

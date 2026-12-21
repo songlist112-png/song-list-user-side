@@ -30,12 +30,15 @@ class SubscriptionGateState {
   final SubscriptionGateStatus status;
   final SubscriptionEntitlement? entitlement;
   final bool isServerVerified;
+  // A Stripe subscription that is trialing or retrying payment still exists on
+  // the web, so a Play purchase would charge the user twice.
   bool get canPurchase =>
       isServerVerified &&
       entitlement?.billingVerified == true &&
+      entitlement?.status != SubscriptionStatus.pastDue &&
       (status == SubscriptionGateStatus.expired ||
           (status == SubscriptionGateStatus.entitled &&
-              entitlement?.status == SubscriptionStatus.trial));
+              entitlement?.isAppTrial == true));
 }
 
 final subscriptionRepositoryProvider = Provider<SubscriptionRepository>((ref) {

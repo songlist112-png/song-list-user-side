@@ -137,7 +137,7 @@ class _AddEditSongPageState extends State<AddEditSongPage> {
     try {
       await widget.onSave(song);
       if (mounted) Navigator.of(context).pop();
-    } on Exception catch (error) {
+    } catch (error) {
       if (mounted) _showError(error);
     } finally {
       if (mounted) setState(() => _isSaving = false);
@@ -146,12 +146,32 @@ class _AddEditSongPageState extends State<AddEditSongPage> {
 
   Future<void> _handleDelete() async {
     if (widget.onDelete == null || _isSaving) return;
+    final confirm = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Delete song?'),
+        content: Text(
+          'Delete "${widget.existingSong?.title ?? _titleController.text}" from this board?',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Cancel'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('Delete'),
+          ),
+        ],
+      ),
+    );
+    if (!mounted || confirm != true || _isSaving) return;
     setState(() => _isSaving = true);
     try {
       await widget.onDelete!();
       if (mounted) Navigator.of(context).pop();
-    } on Exception catch (error) {
-      if (mounted) _showError(error);
+    } catch (error) {
+      if (mounted) _showError(error, action: 'delete song');
     } finally {
       if (mounted) setState(() => _isSaving = false);
     }

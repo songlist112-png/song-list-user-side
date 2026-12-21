@@ -72,7 +72,7 @@ void main() {
     test(
       switchesAccount
           ? 'discards delayed structure after account A changes to B'
-          : 'archives legacy song writes for the active non-admin account',
+          : 'uploads owned song writes for the active non-admin account',
       () async {
         var session = _session('A');
         final remote = _Remote();
@@ -83,19 +83,25 @@ void main() {
         final requested = Completer<void>();
         final response = Completer<SyncStructureDelta>();
         final now = DateTime.utc(2026, 11, 18);
-        final legacyWrite = SyncQueue()
+        final ownSong = SyncQueue()
           ..userId = 'A'
           ..entityType = 'songs'
           ..entityId = 'song'
           ..operation = 'upsert'
-          ..payload = '{"title":"Offline draft"}'
+          ..payload = '{"created_by":"A","title":"Offline draft"}'
           ..status = 'pending'
           ..createdAt = now;
-        await isar.writeTxn(() => isar.syncQueues.put(legacyWrite));
+        await isar.writeTxn(() => isar.syncQueues.put(ownSong));
         when(
           () => connectivity.checkConnectivity(),
         ).thenAnswer((_) async => [ConnectivityResult.wifi]);
         when(() => remote.serverTime()).thenAnswer((_) async => now);
+        when(
+          () => remote.hasChangesSince(any()),
+        ).thenAnswer((_) async => false);
+        when(() => remote.apply(any())).thenAnswer((_) async {});
+        when(() => support.handles(any())).thenReturn(false);
+        when(() => settings.handles(any())).thenReturn(false);
         when(() => profiles.fetchCurrent('A')).thenAnswer((_) async => null);
         when(
           () => remote.fetchPersonalSongEdits(since: any(named: 'since')),
@@ -137,6 +143,12 @@ void main() {
           connectivity: connectivity,
           currentSession: () => session,
         );
+        final followup = switchesAccount
+            ? null
+            : service.statusChanges
+                  .where((status) => status.phase == SyncPhase.completed)
+                  .take(2)
+                  .last;
         final syncing = service.synchronize();
         await requested.future;
         if (switchesAccount) session = _session('B');
@@ -160,11 +172,17 @@ void main() {
           ),
         );
         await syncing;
+        await followup;
         expect(await isar.cachedBoards.count(), switchesAccount ? 0 : 1);
-        final queued = await isar.syncQueues.get(legacyWrite.id);
-        expect(queued?.status, switchesAccount ? 'pending' : 'archived');
-        expect(queued?.payload, legacyWrite.payload);
-        verifyNever(() => remote.apply(any()));
+        final queued = await isar.syncQueues.get(ownSong.id);
+        if (switchesAccount) {
+          expect(queued?.status, 'pending');
+          expect(queued?.payload, ownSong.payload);
+          verifyNever(() => remote.apply(any()));
+        } else {
+          expect(queued, isNull);
+          verify(() => remote.apply(any())).called(1);
+        }
 
         expect(
           (await isar.syncMetadatas.where().findFirst())?.initialSyncComplete,
