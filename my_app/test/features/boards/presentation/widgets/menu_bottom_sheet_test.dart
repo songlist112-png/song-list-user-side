@@ -2,7 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:my_app/app/theme/app_colors.dart';
+import 'package:my_app/app/theme/app_theme.dart';
 import 'package:my_app/features/boards/presentation/widgets/menu_bottom_sheet.dart';
+import 'package:my_app/features/settings/domain/entities/user_preferences.dart';
+import 'package:my_app/features/settings/domain/repositories/settings_repository.dart';
+import 'package:my_app/features/settings/presentation/providers/settings_provider.dart';
 import 'package:my_app/shared/models/artist.dart';
 
 void main() {
@@ -10,12 +14,11 @@ void main() {
     tester,
   ) async {
     await tester.pumpWidget(
-      ProviderScope(
+      _withSettings(
         child: MaterialApp(
           home: MenuBottomSheet(
             showArtist: true,
             showBpm: false,
-            darkMode: false,
             viewMode: false,
             wideColumns: false,
             artists: const [
@@ -25,7 +28,6 @@ void main() {
             labels: const [],
             onShowArtistChanged: (_) async => true,
             onShowBpmChanged: (_) async => true,
-            onDarkModeChanged: (_) async => true,
             onViewModeChanged: (_) {},
             onWideColumnsChanged: (_) {},
             onAddArtist: () {},
@@ -52,25 +54,19 @@ void main() {
   testWidgets('admin board keeps display settings but management read only', (
     tester,
   ) async {
-    var darkModeEnabled = false;
     await tester.pumpWidget(
-      ProviderScope(
+      _withSettings(
         child: MaterialApp(
           home: MenuBottomSheet(
             readOnly: true,
             showArtist: true,
             showBpm: false,
-            darkMode: false,
             viewMode: true,
             wideColumns: false,
             artists: const [Artist(id: 'artist', name: 'Artist')],
             labels: const [],
             onShowArtistChanged: (_) async => true,
             onShowBpmChanged: (_) async => true,
-            onDarkModeChanged: (enabled) async {
-              darkModeEnabled = enabled;
-              return true;
-            },
             onViewModeChanged: (_) {},
             onWideColumnsChanged: (_) {},
             onAddArtist: () {},
@@ -84,82 +80,83 @@ void main() {
       ),
     );
 
+    await tester.pumpAndSettle();
     final switches = tester.widgetList<Switch>(find.byType(Switch)).toList();
     expect(switches, hasLength(5));
     expect(switches.every((control) => control.onChanged != null), isTrue);
-    await tester.tap(find.byType(Switch).last);
-    await tester.pumpAndSettle();
-    expect(darkModeEnabled, isTrue);
     expect(find.text('Add Artist'), findsNothing);
     expect(find.byTooltip('Edit'), findsNothing);
   });
 
-  testWidgets('dark mode changes surfaces but preserves blue brand colors', (
+  testWidgets('dark mode switch reads and saves the shared preference', (
     tester,
   ) async {
+    final repository = _SettingsRepository(
+      preferences: const UserPreferences(darkMode: true),
+    );
     await tester.pumpWidget(
-      ProviderScope(
+      _withSettings(
+        repository: repository,
+        child: MaterialApp(home: _buildMenuBottomSheet()),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final tile = find.widgetWithText(SwitchListTile, 'Dark Mode');
+    expect(tile, findsOneWidget);
+    expect(tester.widget<SwitchListTile>(tile).value, isTrue);
+
+    await tester.tap(find.text('Dark Mode'));
+    await tester.pumpAndSettle();
+    expect(tester.widget<SwitchListTile>(tile).value, isFalse);
+    expect(repository.preferences.darkMode, isFalse);
+
+    await tester.tap(find.text('Dark Mode'));
+    await tester.pumpAndSettle();
+    expect(tester.widget<SwitchListTile>(tile).value, isTrue);
+    expect(repository.preferences.darkMode, isTrue);
+  });
+
+  testWidgets('menu follows changes to system appearance', (tester) async {
+    final dispatcher = tester.binding.platformDispatcher;
+    dispatcher.platformBrightnessTestValue = Brightness.light;
+    addTearDown(dispatcher.clearPlatformBrightnessTestValue);
+
+    await tester.pumpWidget(
+      _withSettings(
         child: MaterialApp(
-          home: MenuBottomSheet(
-            showArtist: true,
-            showBpm: false,
-            darkMode: false,
-            viewMode: false,
-            wideColumns: false,
-            artists: const [],
-            labels: const [],
-            onShowArtistChanged: (_) async => true,
-            onShowBpmChanged: (_) async => true,
-            onDarkModeChanged: (_) async => true,
-            onViewModeChanged: (_) {},
-            onWideColumnsChanged: (_) {},
-            onAddArtist: () {},
-            onRemoveArtist: (_) async {},
-            onUpdateArtist: (_) {},
-            onAddLabel: () {},
-            onUpdateLabel: (_) {},
-            onRemoveLabel: (_) async {},
-          ),
+          theme: AppTheme.lightTheme,
+          darkTheme: AppTheme.darkTheme,
+          home: _buildMenuBottomSheet(),
         ),
       ),
     );
 
-    expect(
-      tester.widgetList<Scaffold>(find.byType(Scaffold)).last.backgroundColor,
-      AppColors.bgCard,
-    );
+    final scaffold = find.byType(Scaffold).last;
+    expect(tester.widget<Scaffold>(scaffold).backgroundColor, AppColors.bgCard);
 
-    await tester.tap(find.byType(Switch).last);
+    dispatcher.platformBrightnessTestValue = Brightness.dark;
     await tester.pumpAndSettle();
-
-    final darkScaffold = tester
-        .widgetList<Scaffold>(find.byType(Scaffold))
-        .last;
-    expect(darkScaffold.backgroundColor, AppColors.bgCardDark);
     expect(
-      Theme.of(tester.element(find.text('Dark Mode'))).brightness,
-      Brightness.dark,
+      tester.widget<Scaffold>(scaffold).backgroundColor,
+      AppColors.bgCardDark,
     );
-    expect(AppColors.bg, const Color(0xFF005A9E));
-    expect(AppColors.bgDark, const Color(0xFF004A80));
   });
 
   testWidgets('view mode toggle reports changes', (tester) async {
     bool? viewMode;
     await tester.pumpWidget(
-      ProviderScope(
+      _withSettings(
         child: MaterialApp(
           home: MenuBottomSheet(
             showArtist: true,
             showBpm: false,
-            darkMode: false,
             viewMode: false,
             wideColumns: false,
             artists: const [],
             labels: const [],
             onShowArtistChanged: (_) async => true,
             onShowBpmChanged: (_) async => true,
-            onDarkModeChanged: (_) async => true,
             onViewModeChanged: (enabled) => viewMode = enabled,
             onWideColumnsChanged: (_) {},
             onAddArtist: () {},
@@ -183,19 +180,17 @@ void main() {
   testWidgets('wide columns toggle reports changes', (tester) async {
     bool? wideColumns;
     await tester.pumpWidget(
-      ProviderScope(
+      _withSettings(
         child: MaterialApp(
           home: MenuBottomSheet(
             showArtist: true,
             showBpm: false,
-            darkMode: false,
             viewMode: false,
             wideColumns: false,
             artists: const [],
             labels: const [],
             onShowArtistChanged: (_) async => true,
             onShowBpmChanged: (_) async => true,
-            onDarkModeChanged: (_) async => true,
             onViewModeChanged: (_) {},
             onWideColumnsChanged: (enabled) => wideColumns = enabled,
             onAddArtist: () {},
@@ -229,7 +224,7 @@ void main() {
       addTearDown(tester.view.resetPhysicalSize);
 
       await tester.pumpWidget(
-        ProviderScope(child: MaterialApp(home: _buildMenuBottomSheet())),
+        _withSettings(child: MaterialApp(home: _buildMenuBottomSheet())),
       );
 
       final viewModeSwitch = find.byType(Switch).first;
@@ -255,14 +250,12 @@ void main() {
 MenuBottomSheet _buildMenuBottomSheet() => MenuBottomSheet(
   showArtist: true,
   showBpm: false,
-  darkMode: false,
   viewMode: false,
   wideColumns: false,
   artists: const [],
   labels: const [],
   onShowArtistChanged: (_) async => true,
   onShowBpmChanged: (_) async => true,
-  onDarkModeChanged: (_) async => true,
   onViewModeChanged: (_) {},
   onWideColumnsChanged: (_) {},
   onAddArtist: () {},
@@ -272,3 +265,30 @@ MenuBottomSheet _buildMenuBottomSheet() => MenuBottomSheet(
   onUpdateLabel: (_) {},
   onRemoveLabel: (_) async {},
 );
+
+Widget _withSettings({
+  required Widget child,
+  _SettingsRepository? repository,
+}) => ProviderScope(
+  overrides: [
+    settingsRepositoryProvider.overrideWithValue(
+      repository ?? _SettingsRepository(),
+    ),
+  ],
+  child: child,
+);
+
+class _SettingsRepository implements SettingsRepository {
+  _SettingsRepository({this.preferences = const UserPreferences()});
+
+  UserPreferences preferences;
+
+  @override
+  Future<UserPreferences> load({bool preferRemote = false}) async =>
+      preferences;
+
+  @override
+  Future<void> save(UserPreferences preferences) async {
+    this.preferences = preferences;
+  }
+}

@@ -8,8 +8,14 @@ import 'package:isar_community/isar.dart';
 import 'package:my_app/database/local/models/cached_board.dart';
 import 'package:my_app/database/local/models/personal_song_edit.dart';
 import 'package:my_app/database/local/models/sync_queue.dart';
+import 'package:my_app/features/boards/data/board_codec.dart';
 import 'package:my_app/features/boards/data/offline_board_repository.dart';
+import 'package:my_app/shared/models/artist.dart';
+import 'package:my_app/shared/models/label.dart';
+import 'package:my_app/shared/models/song.dart';
 import 'package:my_app/shared/models/song_attachment.dart';
+import 'package:my_app/shared/models/song_column.dart';
+import 'package:my_app/shared/models/song_list.dart';
 
 void main() {
   late Directory directory;
@@ -30,6 +36,86 @@ void main() {
     if (isar.isOpen) await isar.close(deleteFromDisk: true);
     if (await directory.exists()) await directory.delete(recursive: true);
   });
+
+  test(
+    'new boards inherit shared metadata and protect foreign songs',
+    () async {
+      const foreignSong = Song(
+        id: 'admin-song',
+        title: 'Admin song',
+        createdBy: 'admin',
+      );
+      final existing = SongList(
+        id: 'existing',
+        ownerId: 'user',
+        name: 'Existing board',
+        createdAt: DateTime.utc(2026),
+        columns: const [
+          SongColumn(id: 'mixed', title: 'Mixed', songs: [foreignSong]),
+        ],
+        artists: const [
+          Artist(id: 'artist', name: 'Shared artist', canEdit: false),
+        ],
+        labels: const [
+          Label(id: 'label', name: 'Shared label', canEdit: false),
+        ],
+      );
+      await isar.writeTxn(
+        () => isar.cachedBoards.put(
+          CachedBoard()
+            ..accountId = 'user'
+            ..ownerId = 'user'
+            ..cacheKey = 'user:existing'
+            ..uuid = 'existing'
+            ..updatedAt = existing.createdAt
+            ..document = BoardCodec.encode(existing),
+        ),
+      );
+      final repository = OfflineBoardRepository(
+        isar: isar,
+        userId: () => 'user',
+        downloadRemoteAttachment: _unusedDownload,
+      );
+
+      final board = await repository.createBoard('My board');
+      final reloaded = await repository.fetchBoard(board.id);
+      expect(reloaded.artists.single.name, 'Shared artist');
+      expect(reloaded.artists.single.canEdit, isFalse);
+      expect(reloaded.labels.single.name, 'Shared label');
+      expect(reloaded.labels.single.canEdit, isFalse);
+      await expectLater(repository.updateSong(foreignSong), throwsStateError);
+      await expectLater(
+        repository.deleteSong(foreignSong.id),
+        throwsStateError,
+      );
+      await expectLater(
+        repository.moveSong(foreignSong.id, 'mixed'),
+        throwsStateError,
+      );
+      await expectLater(
+        repository.reorderSongs([foreignSong]),
+        throwsStateError,
+      );
+      final column = await repository.createColumn(board.id, 'Set', 0);
+      final song = await repository.createSong(
+        column.id,
+        const Song(id: '', title: 'My song'),
+        0,
+      );
+      await repository.updateSong(song.copyWith(title: 'Renamed'));
+      expect(
+        (await repository.fetchBoard(
+          board.id,
+        )).columns.single.songs.single.title,
+        'Renamed',
+      );
+      await repository.deleteSong(song.id);
+      expect(
+        (await repository.fetchBoard(board.id)).columns.single.songs,
+        isEmpty,
+      );
+    },
+  );
 
   test('create, update, and delete persist locally and request sync', () async {
     var syncRequests = 0;

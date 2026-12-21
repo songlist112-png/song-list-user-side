@@ -1,0 +1,10 @@
+Song List Android release verification
+Version code: 5
+App label: SongList
+Module manifests checked: 1
+READ_MEDIA_IMAGES: ABSENT
+READ_MEDIA_VIDEO: ABSENT
+READ_MEDIA_AUDIO: ABSENT
+READ_EXTERNAL_STORAGE: ABSENT
+SHA256: C5D0139955ABF6F1B71078AFBC12E28C2B5690BAF200D008990C436845B4B712
+Google Play Console state: not verified; computer-access approval timed out

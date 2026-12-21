@@ -1,0 +1,421 @@
+[
+  {
+    "manifest": "C:\\Users\\takas\\.gradle\\caches\\9.1.0\\transforms\\075161a23ac3c02b7ed7721ddafab3ac\\workspace\\transformed\\drawerlayout-1.0.0\\AndroidManifest.xml",
+    "permissions": []
+  },
+  {
+    "manifest": "C:\\Users\\takas\\.gradle\\caches\\9.1.0\\transforms\\09955278bfe9088e0183d7da700c550a\\workspace\\transformed\\versionedparcelable-1.1.1\\AndroidManifest.xml",
+    "permissions": []
+  },
+  {
+    "manifest": "C:\\Users\\takas\\.gradle\\caches\\9.1.0\\transforms\\0b3ade03534fbbceed2236e82e8c4117\\workspace\\transformed\\savedstate-ktx-1.2.1\\AndroidManifest.xml",
+    "permissions": []
+  },
+  {
+    "manifest": "C:\\Users\\takas\\.gradle\\caches\\9.1.0\\transforms\\0b93e1c325a9ca9fa58affab621cd9d3\\workspace\\transformed\\lifecycle-runtime-release\\AndroidManifest.xml",
+    "permissions": []
+  },
+  {
+    "manifest": "C:\\Users\\takas\\.gradle\\caches\\9.1.0\\transforms\\1441a71f79507a9d247f5231fa85e2c4\\workspace\\transformed\\browser-1.9.0\\AndroidManifest.xml",
+    "permissions": []
+  },
+  {
+    "manifest": "C:\\Users\\takas\\.gradle\\caches\\9.1.0\\transforms\\15eecbabfb23d110460d514c2cb8be47\\workspace\\transformed\\loader-1.1.0\\AndroidManifest.xml",
+    "permissions": []
+  },
+  {
+    "manifest": "C:\\Users\\takas\\.gradle\\caches\\9.1.0\\transforms\\1904e11a4a9ed85d7cbd5a8661922682\\workspace\\transformed\\lifecycle-livedata-core-2.8.7\\AndroidManifest.xml",
+    "permissions": []
+  },
+  {
+    "manifest": "C:\\Users\\takas\\.gradle\\caches\\9.1.0\\transforms\\1aa7357fa012c03a6300d52093fed1b7\\workspace\\transformed\\swiperefreshlayout-1.0.0\\AndroidManifest.xml",
+    "permissions": []
+  },
+  {
+    "manifest": "C:\\Users\\takas\\.gradle\\caches\\9.1.0\\transforms\\1ce2d391fdbf5a6c64c6122c4152f17e\\workspace\\transformed\\core-1.0.0\\AndroidManifest.xml",
+    "permissions": []
+  },
+  {
+    "manifest": "C:\\Users\\takas\\.gradle\\caches\\9.1.0\\transforms\\1f9f7e9a5ed6137e8c348a92bd0c01e0\\workspace\\transformed\\slidingpanelayout-1.2.0\\AndroidManifest.xml",
+    "permissions": []
+  },
+  {
+    "manifest": "C:\\Users\\takas\\.gradle\\caches\\9.1.0\\transforms\\2720069b6723eb15665fa5c49982671d\\workspace\\transformed\\asynclayoutinflater-1.0.0\\AndroidManifest.xml",
+    "permissions": []
+  },
+  {
+    "manifest": "C:\\Users\\takas\\.gradle\\caches\\9.1.0\\transforms\\282a69d0c529e753ca012671aa9cb0f2\\workspace\\transformed\\activity-ktx-1.9.0\\AndroidManifest.xml",
+    "permissions": []
+  },
+  {
+    "manifest": "C:\\Users\\takas\\.gradle\\caches\\9.1.0\\transforms\\2cac77afc34b9c7f58b36f75c33a68d5\\workspace\\transformed\\datastore-preferences-release\\AndroidManifest.xml",
+    "permissions": []
+  },
+  {
+    "manifest": "C:\\Users\\takas\\.gradle\\caches\\9.1.0\\transforms\\36286a0eaa5c0e38c7ba0627856db48b\\workspace\\transformed\\activity-1.9.0\\AndroidManifest.xml",
+    "permissions": []
+  },
+  {
+    "manifest": "C:\\Users\\takas\\.gradle\\caches\\9.1.0\\transforms\\37adc7677a36487db635faac89177e28\\workspace\\transformed\\annotation-experimental-1.4.1\\AndroidManifest.xml",
+    "permissions": []
+  },
+  {
+    "manifest": "C:\\Users\\takas\\.gradle\\caches\\9.1.0\\transforms\\438611f8b6ed44abdc7f2e62249f5de3\\workspace\\transformed\\work-runtime-2.10.2\\AndroidManifest.xml",
+    "permissions": [
+      {
+        "name": "android.permission.WAKE_LOCK",
+        "directive": ""
+      },
+      {
+        "name": "android.permission.ACCESS_NETWORK_STATE",
+        "directive": ""
+      },
+      {
+        "name": "android.permission.RECEIVE_BOOT_COMPLETED",
+        "directive": ""
+      },
+      {
+        "name": "android.permission.FOREGROUND_SERVICE",
+        "directive": ""
+      }
+    ]
+  },
+  {
+    "manifest": "C:\\Users\\takas\\.gradle\\caches\\9.1.0\\transforms\\46fd1e35df9c8c12f60bce9cda41e6b3\\workspace\\transformed\\room-runtime-2.6.1\\AndroidManifest.xml",
+    "permissions": []
+  },
+  {
+    "manifest": "C:\\Users\\takas\\.gradle\\caches\\9.1.0\\transforms\\4ac596ed7be84f47bed02b10065ca0dc\\workspace\\transformed\\print-1.0.0\\AndroidManifest.xml",
+    "permissions": []
+  },
+  {
+    "manifest": "C:\\Users\\takas\\.gradle\\caches\\9.1.0\\transforms\\4ae54f2438b05b0fb3d187f613dea285\\workspace\\transformed\\vectordrawable-animated-1.1.0\\AndroidManifest.xml",
+    "permissions": []
+  },
+  {
+    "manifest": "C:\\Users\\takas\\.gradle\\caches\\9.1.0\\transforms\\4e96b61e433009fd1d2c1ae2e5f68169\\workspace\\transformed\\datastore-release\\AndroidManifest.xml",
+    "permissions": []
+  },
+  {
+    "manifest": "C:\\Users\\takas\\.gradle\\caches\\9.1.0\\transforms\\4efd387de7801e1b41d05b0a0acafeae\\workspace\\transformed\\lifecycle-process-2.8.7\\AndroidManifest.xml",
+    "permissions": []
+  },
+  {
+    "manifest": "C:\\Users\\takas\\.gradle\\caches\\9.1.0\\transforms\\5043bba5a6bb573abdb99760d0ed38e4\\workspace\\transformed\\localbroadcastmanager-1.0.0\\AndroidManifest.xml",
+    "permissions": []
+  },
+  {
+    "manifest": "C:\\Users\\takas\\.gradle\\caches\\9.1.0\\transforms\\5087d1452e90a41e340cd4d193cae4d8\\workspace\\transformed\\play-services-fido-20.0.1\\AndroidManifest.xml",
+    "permissions": []
+  },
+  {
+    "manifest": "C:\\Users\\takas\\.gradle\\caches\\9.1.0\\transforms\\50b9854bcb644e96ca9e57e493a87d02\\workspace\\transformed\\recyclerview-1.0.0\\AndroidManifest.xml",
+    "permissions": []
+  },
+  {
+    "manifest": "C:\\Users\\takas\\.gradle\\caches\\9.1.0\\transforms\\51a2b10a95f911f3dc971b0dc5c1805f\\workspace\\transformed\\transition-1.4.1\\AndroidManifest.xml",
+    "permissions": []
+  },
+  {
+    "manifest": "C:\\Users\\takas\\.gradle\\caches\\9.1.0\\transforms\\526f95bb857a8cf9cef8353f94f3d167\\workspace\\transformed\\play-services-basement-18.2.0\\AndroidManifest.xml",
+    "permissions": []
+  },
+  {
+    "manifest": "C:\\Users\\takas\\.gradle\\caches\\9.1.0\\transforms\\5721586e5a757ef8e97932f9bcdb450a\\workspace\\transformed\\appcompat-1.6.1\\AndroidManifest.xml",
+    "permissions": []
+  },
+  {
+    "manifest": "C:\\Users\\takas\\.gradle\\caches\\9.1.0\\transforms\\57277caa8ada3e278acf1276b49988d4\\workspace\\transformed\\play-services-auth-api-phone-18.0.2\\AndroidManifest.xml",
+    "permissions": []
+  },
+  {
+    "manifest": "C:\\Users\\takas\\.gradle\\caches\\9.1.0\\transforms\\57ee9af56154968b3f0819b03605ad84\\workspace\\transformed\\room-ktx-2.6.1\\AndroidManifest.xml",
+    "permissions": []
+  },
+  {
+    "manifest": "C:\\Users\\takas\\.gradle\\caches\\9.1.0\\transforms\\60ed4f77396a938c71bb9e91d563b7b3\\workspace\\transformed\\sqlite-2.4.0\\AndroidManifest.xml",
+    "permissions": []
+  },
+  {
+    "manifest": "C:\\Users\\takas\\.gradle\\caches\\9.1.0\\transforms\\6100984f7f80bfbb9fe8490f40522528\\workspace\\transformed\\window-java-1.2.0\\AndroidManifest.xml",
+    "permissions": []
+  },
+  {
+    "manifest": "C:\\Users\\takas\\.gradle\\caches\\9.1.0\\transforms\\6434f14ceac2c0480a64c9be5e7ac52d\\workspace\\transformed\\legacy-support-core-ui-1.0.0\\AndroidManifest.xml",
+    "permissions": []
+  },
+  {
+    "manifest": "C:\\Users\\takas\\.gradle\\caches\\9.1.0\\transforms\\6a9add37ec6c7dd47bafc5081fcfc093\\workspace\\transformed\\lifecycle-livedata-2.8.7\\AndroidManifest.xml",
+    "permissions": []
+  },
+  {
+    "manifest": "C:\\Users\\takas\\.gradle\\caches\\9.1.0\\transforms\\6cb1e26cb44e0d68dbcbb773c044c782\\workspace\\transformed\\lifecycle-viewmodel-savedstate-2.8.7\\AndroidManifest.xml",
+    "permissions": []
+  },
+  {
+    "manifest": "C:\\Users\\takas\\.gradle\\caches\\9.1.0\\transforms\\6ce87873745e3bb605cb80320ca58c4e\\workspace\\transformed\\emoji2-1.2.0\\AndroidManifest.xml",
+    "permissions": []
+  },
+  {
+    "manifest": "C:\\Users\\takas\\.gradle\\caches\\9.1.0\\transforms\\6e31df51682f893681c49f52bddcf033\\workspace\\transformed\\savedstate-1.2.1\\AndroidManifest.xml",
+    "permissions": []
+  },
+  {
+    "manifest": "C:\\Users\\takas\\.gradle\\caches\\9.1.0\\transforms\\6ffee24dfd1bd39ebf9e41f3db92d660\\workspace\\transformed\\lifecycle-viewmodel-2.8.7\\AndroidManifest.xml",
+    "permissions": []
+  },
+  {
+    "manifest": "C:\\Users\\takas\\.gradle\\caches\\9.1.0\\transforms\\705249ddc26c9b8f0deae1fb766a3e62\\workspace\\transformed\\emoji2-views-helper-1.2.0\\AndroidManifest.xml",
+    "permissions": []
+  },
+  {
+    "manifest": "C:\\Users\\takas\\.gradle\\caches\\9.1.0\\transforms\\7149ad4fafc1526248733b91136f193b\\workspace\\transformed\\datastore-preferences-core-release\\AndroidManifest.xml",
+    "permissions": []
+  },
+  {
+    "manifest": "C:\\Users\\takas\\.gradle\\caches\\9.1.0\\transforms\\757fc34cc02492d1d3dc54119dc37677\\workspace\\transformed\\interpolator-1.0.0\\AndroidManifest.xml",
+    "permissions": []
+  },
+  {
+    "manifest": "C:\\Users\\takas\\.gradle\\caches\\9.1.0\\transforms\\77d75b0d4488089748e7cf87db601490\\workspace\\transformed\\core-viewtree-1.0.0\\AndroidManifest.xml",
+    "permissions": []
+  },
+  {
+    "manifest": "C:\\Users\\takas\\.gradle\\caches\\9.1.0\\transforms\\7bfbc0a6d96fb94cb1083e44b9fc61af\\workspace\\transformed\\profileinstaller-1.3.1\\AndroidManifest.xml",
+    "permissions": []
+  },
+  {
+    "manifest": "C:\\Users\\takas\\.gradle\\caches\\9.1.0\\transforms\\7fb94d68b90bbfcf44433a05579001de\\workspace\\transformed\\lifecycle-viewmodel-ktx-2.8.7\\AndroidManifest.xml",
+    "permissions": []
+  },
+  {
+    "manifest": "C:\\Users\\takas\\.gradle\\caches\\9.1.0\\transforms\\83467fc23af0be66515e9eaffac918e3\\workspace\\transformed\\tracing-1.2.0\\AndroidManifest.xml",
+    "permissions": []
+  },
+  {
+    "manifest": "C:\\Users\\takas\\.gradle\\caches\\9.1.0\\transforms\\8ccd5384661eba332283848bf8b00458\\workspace\\transformed\\coordinatorlayout-1.0.0\\AndroidManifest.xml",
+    "permissions": []
+  },
+  {
+    "manifest": "C:\\Users\\takas\\.gradle\\caches\\9.1.0\\transforms\\8d2fa8aaaad66ff9164a3363794a21de\\workspace\\transformed\\exifinterface-1.4.1\\AndroidManifest.xml",
+    "permissions": []
+  },
+  {
+    "manifest": "C:\\Users\\takas\\.gradle\\caches\\9.1.0\\transforms\\96cf2e4e08242c66d69ef372af5e13de\\workspace\\transformed\\documentfile-1.0.0\\AndroidManifest.xml",
+    "permissions": []
+  },
+  {
+    "manifest": "C:\\Users\\takas\\.gradle\\caches\\9.1.0\\transforms\\9ecf0825eea37ee26df7f12080ec06ac\\workspace\\transformed\\viewpager-1.0.0\\AndroidManifest.xml",
+    "permissions": []
+  },
+  {
+    "manifest": "C:\\Users\\takas\\.gradle\\caches\\9.1.0\\transforms\\a051977072a9e162f0daa919bd286452\\workspace\\transformed\\legacy-support-core-utils-1.0.0\\AndroidManifest.xml",
+    "permissions": []
+  },
+  {
+    "manifest": "C:\\Users\\takas\\.gradle\\caches\\9.1.0\\transforms\\a22b19c16994a7026fe58d3dfd2385ba\\workspace\\transformed\\tracing-ktx-1.2.0\\AndroidManifest.xml",
+    "permissions": []
+  },
+  {
+    "manifest": "C:\\Users\\takas\\.gradle\\caches\\9.1.0\\transforms\\a319f6bb057cf6d5f4c1ca30bea22779\\workspace\\transformed\\play-services-base-18.0.1\\AndroidManifest.xml",
+    "permissions": []
+  },
+  {
+    "manifest": "C:\\Users\\takas\\.gradle\\caches\\9.1.0\\transforms\\a5d5d5a2222771ce4843a02f6aa4c292\\workspace\\transformed\\sqlite-framework-2.4.0\\AndroidManifest.xml",
+    "permissions": []
+  },
+  {
+    "manifest": "C:\\Users\\takas\\.gradle\\caches\\9.1.0\\transforms\\a87dae990831ed027a8fbca2576d782a\\workspace\\transformed\\customview-1.1.0\\AndroidManifest.xml",
+    "permissions": []
+  },
+  {
+    "manifest": "C:\\Users\\takas\\.gradle\\caches\\9.1.0\\transforms\\a9d904d4eaf462d70cc9f7365fdc7a6c\\workspace\\transformed\\lifecycle-livedata-core-ktx-2.8.7\\AndroidManifest.xml",
+    "permissions": []
+  },
+  {
+    "manifest": "C:\\Users\\takas\\.gradle\\caches\\9.1.0\\transforms\\a9e240647d11c031e169ac7cd9f27267\\workspace\\transformed\\fragment-1.7.1\\AndroidManifest.xml",
+    "permissions": []
+  },
+  {
+    "manifest": "C:\\Users\\takas\\.gradle\\caches\\9.1.0\\transforms\\aadf4cc3de0ec2760273fb17d69fc37a\\workspace\\transformed\\play-services-auth-21.0.0\\AndroidManifest.xml",
+    "permissions": []
+  },
+  {
+    "manifest": "C:\\Users\\takas\\.gradle\\caches\\9.1.0\\transforms\\b03fc031bb6ef85bd45a7688be1867c9\\workspace\\transformed\\startup-runtime-1.1.1\\AndroidManifest.xml",
+    "permissions": []
+  },
+  {
+    "manifest": "C:\\Users\\takas\\.gradle\\caches\\9.1.0\\transforms\\b21d2a6c064a9abeef8cedfdb99ecde5\\workspace\\transformed\\lifecycle-viewmodel-release\\AndroidManifest.xml",
+    "permissions": []
+  },
+  {
+    "manifest": "C:\\Users\\takas\\.gradle\\caches\\9.1.0\\transforms\\b28588f37cae376f3551cb47e44033e2\\workspace\\transformed\\appcompat-resources-1.6.1\\AndroidManifest.xml",
+    "permissions": []
+  },
+  {
+    "manifest": "C:\\Users\\takas\\.gradle\\caches\\9.1.0\\transforms\\bbff35487a84525b45d29d7d084e20d3\\workspace\\transformed\\fragment-ktx-1.7.1\\AndroidManifest.xml",
+    "permissions": []
+  },
+  {
+    "manifest": "C:\\Users\\takas\\.gradle\\caches\\9.1.0\\transforms\\c05adffd3c35d93d156b0ab75801beca\\workspace\\transformed\\lifecycle-runtime-ktx-release\\AndroidManifest.xml",
+    "permissions": []
+  },
+  {
+    "manifest": "C:\\Users\\takas\\.gradle\\caches\\9.1.0\\transforms\\c0895eb52defc3a757d47f62b24f4e1b\\workspace\\transformed\\core-ktx-1.18.0\\AndroidManifest.xml",
+    "permissions": []
+  },
+  {
+    "manifest": "C:\\Users\\takas\\.gradle\\caches\\9.1.0\\transforms\\c594b34def00f4ce0b713913303e86c7\\workspace\\transformed\\lifecycle-service-2.8.7\\AndroidManifest.xml",
+    "permissions": []
+  },
+  {
+    "manifest": "C:\\Users\\takas\\.gradle\\caches\\9.1.0\\transforms\\cc442230e4168bbeab7f34b0610f5559\\workspace\\transformed\\relinker-1.4.5\\AndroidManifest.xml",
+    "permissions": []
+  },
+  {
+    "manifest": "C:\\Users\\takas\\.gradle\\caches\\9.1.0\\transforms\\d89f996dc9f7502f5d6281815f6e27d7\\workspace\\transformed\\preference-1.2.1\\AndroidManifest.xml",
+    "permissions": []
+  },
+  {
+    "manifest": "C:\\Users\\takas\\.gradle\\caches\\9.1.0\\transforms\\e027162e5ec82e92b18b441e0326acd4\\workspace\\transformed\\datastore-core-release\\AndroidManifest.xml",
+    "permissions": []
+  },
+  {
+    "manifest": "C:\\Users\\takas\\.gradle\\caches\\9.1.0\\transforms\\e627afbbca75c83a452a83d4e7956bef\\workspace\\transformed\\play-services-tasks-18.0.1\\AndroidManifest.xml",
+    "permissions": []
+  },
+  {
+    "manifest": "C:\\Users\\takas\\.gradle\\caches\\9.1.0\\transforms\\e6a6c45173c51c0a8b7a4ab66352c204\\workspace\\transformed\\core-runtime-2.2.0\\AndroidManifest.xml",
+    "permissions": []
+  },
+  {
+    "manifest": "C:\\Users\\takas\\.gradle\\caches\\9.1.0\\transforms\\e81913062a95069c7ea5aab460a2e837\\workspace\\transformed\\core-1.18.0\\AndroidManifest.xml",
+    "permissions": [
+      {
+        "name": "${applicationId}.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION",
+        "directive": ""
+      }
+    ]
+  },
+  {
+    "manifest": "C:\\Users\\takas\\.gradle\\caches\\9.1.0\\transforms\\e86ea70c74fffac449f900647a3bc1d4\\workspace\\transformed\\vectordrawable-1.1.0\\AndroidManifest.xml",
+    "permissions": []
+  },
+  {
+    "manifest": "C:\\Users\\takas\\.gradle\\caches\\9.1.0\\transforms\\ebd99f9ce1c6e85d5d09d83c45c102d6\\workspace\\transformed\\cursoradapter-1.0.0\\AndroidManifest.xml",
+    "permissions": []
+  },
+  {
+    "manifest": "C:\\Users\\takas\\.gradle\\caches\\9.1.0\\transforms\\f545985eb0b16189f23b141b02b35f52\\workspace\\transformed\\window-1.2.0\\AndroidManifest.xml",
+    "permissions": []
+  },
+  {
+    "manifest": "C:\\Users\\takas\\.gradle\\caches\\9.1.0\\transforms\\f79ebb7ea84cc97a2aee27a850f94a18\\workspace\\transformed\\play-services-auth-base-18.0.10\\AndroidManifest.xml",
+    "permissions": []
+  },
+  {
+    "manifest": "C:\\Users\\takas\\Desktop\\DevFiles\\Freelance Project\\song-list\\mibile-client\\my_app\\android\\app\\src\\main\\AndroidManifest.xml",
+    "permissions": [
+      {
+        "name": "android.permission.READ_MEDIA_IMAGES",
+        "directive": "remove"
+      },
+      {
+        "name": "android.permission.READ_MEDIA_VIDEO",
+        "directive": "remove"
+      },
+      {
+        "name": "android.permission.READ_MEDIA_AUDIO",
+        "directive": "remove"
+      },
+      {
+        "name": "android.permission.READ_EXTERNAL_STORAGE",
+        "directive": "remove"
+      }
+    ]
+  },
+  {
+    "manifest": "C:\\Users\\takas\\Desktop\\DevFiles\\Freelance Project\\song-list\\mibile-client\\my_app\\build\\app_links\\intermediates\\merged_manifest\\release\\processReleaseManifest\\AndroidManifest.xml",
+    "permissions": []
+  },
+  {
+    "manifest": "C:\\Users\\takas\\Desktop\\DevFiles\\Freelance Project\\song-list\\mibile-client\\my_app\\build\\connectivity_plus\\intermediates\\merged_manifest\\release\\processReleaseManifest\\AndroidManifest.xml",
+    "permissions": [
+      {
+        "name": "android.permission.ACCESS_NETWORK_STATE",
+        "directive": ""
+      }
+    ]
+  },
+  {
+    "manifest": "C:\\Users\\takas\\Desktop\\DevFiles\\Freelance Project\\song-list\\mibile-client\\my_app\\build\\file_picker\\intermediates\\merged_manifest\\release\\processReleaseManifest\\AndroidManifest.xml",
+    "permissions": []
+  },
+  {
+    "manifest": "C:\\Users\\takas\\Desktop\\DevFiles\\Freelance Project\\song-list\\mibile-client\\my_app\\build\\flutter_plugin_android_lifecycle\\intermediates\\merged_manifest\\release\\processReleaseManifest\\AndroidManifest.xml",
+    "permissions": []
+  },
+  {
+    "manifest": "C:\\Users\\takas\\Desktop\\DevFiles\\Freelance Project\\song-list\\mibile-client\\my_app\\build\\google_sign_in_android\\intermediates\\merged_manifest\\release\\processReleaseManifest\\AndroidManifest.xml",
+    "permissions": [
+      {
+        "name": "android.permission.INTERNET",
+        "directive": ""
+      }
+    ]
+  },
+  {
+    "manifest": "C:\\Users\\takas\\Desktop\\DevFiles\\Freelance Project\\song-list\\mibile-client\\my_app\\build\\isar_community_flutter_libs\\intermediates\\merged_manifest\\release\\processReleaseManifest\\AndroidManifest.xml",
+    "permissions": []
+  },
+  {
+    "manifest": "C:\\Users\\takas\\Desktop\\DevFiles\\Freelance Project\\song-list\\mibile-client\\my_app\\build\\jni_flutter\\intermediates\\merged_manifest\\release\\processReleaseManifest\\AndroidManifest.xml",
+    "permissions": []
+  },
+  {
+    "manifest": "C:\\Users\\takas\\Desktop\\DevFiles\\Freelance Project\\song-list\\mibile-client\\my_app\\build\\jni\\intermediates\\merged_manifest\\release\\processReleaseManifest\\AndroidManifest.xml",
+    "permissions": []
+  },
+  {
+    "manifest": "C:\\Users\\takas\\Desktop\\DevFiles\\Freelance Project\\song-list\\mibile-client\\my_app\\build\\open_filex\\intermediates\\merged_manifest\\release\\processReleaseManifest\\AndroidManifest.xml",
+    "permissions": [
+      {
+        "name": "android.permission.READ_EXTERNAL_STORAGE",
+        "directive": ""
+      },
+      {
+        "name": "android.permission.READ_MEDIA_IMAGES",
+        "directive": ""
+      },
+      {
+        "name": "android.permission.READ_MEDIA_VIDEO",
+        "directive": ""
+      },
+      {
+        "name": "android.permission.READ_MEDIA_AUDIO",
+        "directive": ""
+      }
+    ]
+  },
+  {
+    "manifest": "C:\\Users\\takas\\Desktop\\DevFiles\\Freelance Project\\song-list\\mibile-client\\my_app\\build\\screen_protector\\intermediates\\merged_manifest\\release\\processReleaseManifest\\AndroidManifest.xml",
+    "permissions": []
+  },
+  {
+    "manifest": "C:\\Users\\takas\\Desktop\\DevFiles\\Freelance Project\\song-list\\mibile-client\\my_app\\build\\shared_preferences_android\\intermediates\\merged_manifest\\release\\processReleaseManifest\\AndroidManifest.xml",
+    "permissions": []
+  },
+  {
+    "manifest": "C:\\Users\\takas\\Desktop\\DevFiles\\Freelance Project\\song-list\\mibile-client\\my_app\\build\\url_launcher_android\\intermediates\\merged_manifest\\release\\processReleaseManifest\\AndroidManifest.xml",
+    "permissions": []
+  },
+  {
+    "manifest": "C:\\Users\\takas\\Desktop\\DevFiles\\Freelance Project\\song-list\\mibile-client\\my_app\\build\\workmanager_android\\intermediates\\merged_manifest\\release\\processReleaseManifest\\AndroidManifest.xml",
+    "permissions": [
+      {
+        "name": "android.permission.POST_NOTIFICATIONS",
+        "directive": ""
+      }
+    ]
+  }
+]

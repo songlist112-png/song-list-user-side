@@ -56,6 +56,8 @@
   // ========================================
   "typescript.updateImportsOnFileMove.enabled": "always",
   "javascript.updateImportsOnFileMove.enabled": "always",
+  "deno.enablePaths": ["./my_app/supabase/functions"],
+  "deno.config": "./my_app/supabase/functions/deno.json",
 
   // ========================================
   // Prettier

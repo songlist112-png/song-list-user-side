@@ -1,0 +1,11 @@
+{
+  "compilerOptions": {
+    "strict": true
+  },
+  "tasks": {
+    "check": "deno check play-billing/*.ts",
+    "lint": "deno lint play-billing",
+    "fmt:check": "deno fmt --check play-billing deno.json",
+    "test": "node --experimental-strip-types --test play-billing/verification_test.ts play-billing/handler_test.ts"
+  }
+}

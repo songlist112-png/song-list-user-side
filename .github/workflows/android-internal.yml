@@ -50,6 +50,37 @@ jobs:
       # --------------------------------------------------
       # 5. Decode Android signing key
       # --------------------------------------------------
+      - name: Setup Node for verification tests
+        uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Validate source
+        run: |
+          dart format --output=none --set-exit-if-changed lib test
+          flutter analyze
+          flutter test
+          dart tool/check_workflows.dart
+          node --experimental-strip-types --test supabase/functions/play-billing/verification_test.ts supabase/functions/play-billing/handler_test.ts
+
+      - name: Configure public app settings
+        env:
+          SONG_LIST_DART_DEFINES_JSON: ${{ secrets.SONG_LIST_DART_DEFINES_JSON }}
+        run: |
+          python3 - <<'PY'
+          import json, os
+          data = json.loads(os.environ['SONG_LIST_DART_DEFINES_JSON'])
+          allowed = {'SUPABASE_URL', 'SUPABASE_ANON_KEY', 'GOOGLE_AUTH_WEB_CLIENT_ID',
+                     'GOOGLE_AUTH_ANDROID_CLIENT_ID', 'GOOGLE_AUTH_IOS_CLIENT_ID',
+                     'SUBSCRIPTION_PORTAL_URL', 'PLAY_SUBSCRIPTION_PRODUCT_IDS', 'PRIVACY_CONTACT_EMAIL'}
+          required = {'SUPABASE_URL', 'SUPABASE_ANON_KEY', 'GOOGLE_AUTH_WEB_CLIENT_ID', 'PLAY_SUBSCRIPTION_PRODUCT_IDS'}
+          if not isinstance(data, dict) or set(data) - allowed or any(not isinstance(data.get(k), str) or not data[k].strip() for k in required):
+              raise SystemExit('Missing or unsupported public app configuration')
+          if not data['SUPABASE_URL'].startswith('https://'):
+              raise SystemExit('SUPABASE_URL must use HTTPS')
+          with open('dart_defines.ci.json', 'w') as output:
+              json.dump(data, output)
+          PY
       - name: Setup Android signing
         env:
           KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
@@ -76,7 +107,7 @@ jobs:
       # 7. Build Android App Bundle
       # --------------------------------------------------
       - name: Build AAB
-        run: flutter build appbundle --release
+        run: flutter build appbundle --release --dart-define-from-file=dart_defines.ci.json
 
       # --------------------------------------------------
       # 8. Setup Google Play service account
@@ -85,7 +116,7 @@ jobs:
         env:
           GOOGLE_PLAY_JSON: ${{ secrets.GOOGLE_PLAY_SERVICE_ACCOUNT_JSON }}
         run: |
-          echo "$GOOGLE_PLAY_JSON" > google-play-service-account.json
+          echo "$GOOGLE_PLAY_JSON" > "$GITHUB_WORKSPACE/google-play-service-account.json"
 
       # --------------------------------------------------
       # 9. Install Fastlane
@@ -105,4 +136,4 @@ jobs:
             --aab build/app/outputs/bundle/release/app-release.aab \
             --track internal \
             --json_key "$GOOGLE_PLAY_JSON" \
-            --package_name "com.example.myapp"
+            --package_name "com.takas.songlistapp"

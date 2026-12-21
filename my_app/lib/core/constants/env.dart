@@ -1,4 +1,14 @@
 abstract final class Env {
+  static Set<String> get playSubscriptionProductIds =>
+      const String.fromEnvironment('PLAY_SUBSCRIPTION_PRODUCT_IDS')
+          .split(',')
+          .map((value) => value.trim())
+          .where((value) => value.isNotEmpty)
+          .toSet();
+  static const privacyContactEmail = String.fromEnvironment(
+    'PRIVACY_CONTACT_EMAIL',
+    defaultValue: 'songlist112@gmail.com',
+  );
   static const supabaseUrl = String.fromEnvironment('SUPABASE_URL');
   static const supabaseAnonKey = String.fromEnvironment('SUPABASE_ANON_KEY');
   static const googleAuthWebClientId = String.fromEnvironment(

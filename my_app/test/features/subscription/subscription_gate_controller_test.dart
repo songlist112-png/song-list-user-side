@@ -29,12 +29,50 @@ void main() {
     DateTime? expiresAt,
     DateTime? graceUntil,
   }) => SubscriptionEntitlement(
+    billingVerified: true,
     plan: plan,
     status: status,
     expiresAt: expiresAt ?? now.add(const Duration(days: 7)),
     lastValidatedAt: now,
     offlineGraceUntil: graceUntil ?? now.add(const Duration(hours: 24)),
   );
+
+  test(
+    'cached expired access cannot authorize another purchase when verification fails',
+    () async {
+      final repository = _FakeSubscriptionRepository()
+        ..remoteError = const SocketException('offline')
+        ..cached = entitlement(
+          status: SubscriptionStatus.expired,
+          expiresAt: now,
+        );
+      final controller = SubscriptionGateController(
+        repository,
+        () => 'user-1',
+        clock: () => now,
+      );
+      addTearDown(controller.dispose);
+      await controller.validate();
+      expect(controller.state.status, SubscriptionGateStatus.expired);
+      expect(controller.state.canPurchase, isFalse);
+    },
+  );
+
+  test('server-confirmed expired access can start a purchase', () async {
+    final repository = _FakeSubscriptionRepository()
+      ..remote = entitlement(
+        status: SubscriptionStatus.expired,
+        expiresAt: now,
+      );
+    final controller = SubscriptionGateController(
+      repository,
+      () => 'user-1',
+      clock: () => now,
+    );
+    addTearDown(controller.dispose);
+    await controller.validate();
+    expect(controller.state.canPurchase, isTrue);
+  });
 
   test('allows a server-validated trial', () async {
     final repository = _FakeSubscriptionRepository()..remote = entitlement();

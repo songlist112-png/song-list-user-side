@@ -1,11 +1,227 @@
 {
-  "version": 1,
+  "version": 2,
   "skills": {
+    "adaptive-emoji-communication": {
+      "source": "../../../../ai-framework-template/ai-framework/.ai",
+      "sourceType": "local",
+      "computedHash": "7312e0a786a9888decd578c726f6d005c452b3746fed3557d2f23f606845ecc7",
+      "installMode": "copy"
+    },
+    "agent-orchestration": {
+      "source": "../../../../ai-framework-template/ai-framework/.ai",
+      "sourceType": "local",
+      "computedHash": "665c9e023991b5ea6013e58af624992fbe01ca114b567145d6889e05a2a832d2",
+      "installMode": "copy"
+    },
+    "api": {
+      "source": "../../../../ai-framework-template/ai-framework/.ai",
+      "sourceType": "local",
+      "computedHash": "95baa731db7ca5806e5a1a1c2f2c70431ec7dd29e909f6409497e3a7dad494fa",
+      "installMode": "copy"
+    },
+    "authentication": {
+      "source": "../../../../ai-framework-template/ai-framework/.ai",
+      "sourceType": "local",
+      "computedHash": "1d0a4f5ffee3f852a9295fe8be144f79df84020ca4d04290d944cf10199fba98",
+      "installMode": "copy"
+    },
+    "authorization": {
+      "source": "../../../../ai-framework-template/ai-framework/.ai",
+      "sourceType": "local",
+      "computedHash": "4a4038ec45aee5b81f94b64f7cfcf47d95ce01db104f80842e4a0ac4a0132939",
+      "installMode": "copy"
+    },
+    "aws": {
+      "source": "../../../../ai-framework-template/ai-framework/.ai",
+      "sourceType": "local",
+      "computedHash": "ac9f719bd935af17f8fdbfed493c7e85d9e9ce24607fd6de6414d7746b041337",
+      "installMode": "copy"
+    },
+    "caching": {
+      "source": "../../../../ai-framework-template/ai-framework/.ai",
+      "sourceType": "local",
+      "computedHash": "ad8b68626477f471c10b6ddddbcae59b5473fe8e1c9e27f19f092c6dc4256eb9",
+      "installMode": "copy"
+    },
+    "clean-architecture": {
+      "source": "../../../../ai-framework-template/ai-framework/.ai",
+      "sourceType": "local",
+      "computedHash": "6f1cdfcacaecfec0119013981cdaabb51ad432d37232cc06f1e0a3aadf159896",
+      "installMode": "copy"
+    },
+    "code-quality": {
+      "source": "../../../../ai-framework-template/ai-framework/.ai",
+      "sourceType": "local",
+      "computedHash": "ed28053c15431bd6dd1957390d7f921a3af366a9e1578bd9dbe9f27e8f6948ea",
+      "installMode": "copy"
+    },
+    "ddd": {
+      "source": "../../../../ai-framework-template/ai-framework/.ai",
+      "sourceType": "local",
+      "computedHash": "a8cc6634dbd40375c32970012ef4561795a2af524812a664a4e5e8807d2d0563",
+      "installMode": "copy"
+    },
+    "design-patterns": {
+      "source": "../../../../ai-framework-template/ai-framework/.ai",
+      "sourceType": "local",
+      "computedHash": "1ef7d5477d67b6cec71f3e8a1950b8817a3db136c47824f42c1ccaa2e26765d7",
+      "installMode": "copy"
+    },
+    "devops": {
+      "source": "../../../../ai-framework-template/ai-framework/.ai",
+      "sourceType": "local",
+      "computedHash": "eec68e72bcd11957485b2d7e1f12d87da29132ce3173e5b0eb798859f47bceaf",
+      "installMode": "copy"
+    },
+    "docker": {
+      "source": "../../../../ai-framework-template/ai-framework/.ai",
+      "sourceType": "local",
+      "computedHash": "66712f870f4b2b93c1695d9e09640e501613e50907da2a141b80f2171995b5be",
+      "installMode": "copy"
+    },
+    "engineering-memory": {
+      "source": "../../../../ai-framework-template/ai-framework/.ai",
+      "sourceType": "local",
+      "computedHash": "c0cc89328456c6cb6cbdf1a3385bd226e454d7cd6fdba72306f1bc6a36564a96",
+      "installMode": "copy"
+    },
+    "flutter": {
+      "source": "../../../../ai-framework-template/ai-framework/.ai",
+      "sourceType": "local",
+      "computedHash": "f5b4853cd752bd07a110add994408f35bbfcce09f8087e444d712235a012b85e",
+      "installMode": "copy"
+    },
+    "git": {
+      "source": "../../../../ai-framework-template/ai-framework/.ai",
+      "sourceType": "local",
+      "computedHash": "2fffb56f3e7887a518fe862df3db691eb54775ed78c5f2e58efd1f6e2e2a7f73",
+      "installMode": "copy"
+    },
+    "github": {
+      "source": "../../../../ai-framework-template/ai-framework/.ai",
+      "sourceType": "local",
+      "computedHash": "1f65a781924388fd392b3b9a4da891b83229fa270043f86e3d3e59dced160e5c",
+      "installMode": "copy"
+    },
+    "javascript": {
+      "source": "../../../../ai-framework-template/ai-framework/.ai",
+      "sourceType": "local",
+      "computedHash": "5584d80a97d3ab6a78330f5b054cb5ba37a671d1c52a646ab224de6f540c3a95",
+      "installMode": "copy"
+    },
+    "logging": {
+      "source": "../../../../ai-framework-template/ai-framework/.ai",
+      "sourceType": "local",
+      "computedHash": "64164cb8d0c3aad7fd38c73e5ebb52c5ff1ba72cc5df32e9bce852f72618f506",
+      "installMode": "copy"
+    },
+    "monitoring": {
+      "source": "../../../../ai-framework-template/ai-framework/.ai",
+      "sourceType": "local",
+      "computedHash": "c03eba079db2879ab13098398fd93b8ccf8783d058d22673df85897d41eb8680",
+      "installMode": "copy"
+    },
+    "nestjs": {
+      "source": "../../../../ai-framework-template/ai-framework/.ai",
+      "sourceType": "local",
+      "computedHash": "d8ea4b1938cce7e088aa87067f1f3c734068e863bc81c6f0cad14ff2678c4341",
+      "installMode": "copy"
+    },
+    "nextjs": {
+      "source": "../../../../ai-framework-template/ai-framework/.ai",
+      "sourceType": "local",
+      "computedHash": "70fe86b6c6cae1f972f83d27bd03c32cc5e2b125de13222ed9934dec06cdab8b",
+      "installMode": "copy"
+    },
+    "nodejs": {
+      "source": "../../../../ai-framework-template/ai-framework/.ai",
+      "sourceType": "local",
+      "computedHash": "99f2cb1917f55324e78dbc7fa131ea847cda440c84e2e499576fb95a99a614ce",
+      "installMode": "copy"
+    },
+    "owasp-security-implementation-plan": {
+      "source": "../../../../ai-framework-template/ai-framework/.ai",
+      "sourceType": "local",
+      "computedHash": "dde09d99a5ea81f87c516026703e0200ed57a1ffdf8fac6162f6a1ea4895316f",
+      "installMode": "copy"
+    },
+    "performance": {
+      "source": "../../../../ai-framework-template/ai-framework/.ai",
+      "sourceType": "local",
+      "computedHash": "8901434dba2fe68a322e584ed72894ccc2a0c16977c532197870498bc523ef58",
+      "installMode": "copy"
+    },
+    "postgres": {
+      "source": "../../../../ai-framework-template/ai-framework/.ai",
+      "sourceType": "local",
+      "computedHash": "30f2afcea42792cd29f37fda73eac2433a442d31daa5b97f04aa393a88ab5cbe",
+      "installMode": "copy"
+    },
+    "production-quality-code": {
+      "source": "../../../../ai-framework-template/ai-framework/.ai",
+      "sourceType": "local",
+      "computedHash": "3b2c69c417f8a12446cf827fd785efba3a125d77cbb1a4b0807212076f721c4a",
+      "installMode": "copy"
+    },
+    "react": {
+      "source": "../../../../ai-framework-template/ai-framework/.ai",
+      "sourceType": "local",
+      "computedHash": "fe768c53996305f6a1581e9c2cc7b8f6d0d1d48771f8f67eed129ff6940d17ea",
+      "installMode": "copy"
+    },
+    "react-component-standards": {
+      "source": "../../../../ai-framework-template/ai-framework/.ai",
+      "sourceType": "local",
+      "computedHash": "58062e46d000b94173ed5212e95df49ec00a6b9977028da275d409cf45fda64b",
+      "installMode": "copy"
+    },
+    "security": {
+      "source": "../../../../ai-framework-template/ai-framework/.ai",
+      "sourceType": "local",
+      "computedHash": "bb2bbcd0a9b757717cf1b95cfd794fd9defa3697526a89a67eec023fd4d6153e",
+      "installMode": "copy"
+    },
+    "skill-evaluation": {
+      "source": "../../../../ai-framework-template/ai-framework/.ai",
+      "sourceType": "local",
+      "computedHash": "003379c3d8c2711d237c7a7d959e97b4483932d8afed45d89b46b2db49c6a10f",
+      "installMode": "copy"
+    },
+    "software-architecture": {
+      "source": "../../../../ai-framework-template/ai-framework/.ai",
+      "sourceType": "local",
+      "computedHash": "bc12d38d533f2af6abf53e5b8f3e98ad31c91e511d3725f2105ccdd861c3a3f4",
+      "installMode": "copy"
+    },
+    "supabase": {
+      "source": "../../../../ai-framework-template/ai-framework/.ai",
+      "sourceType": "local",
+      "computedHash": "59d205ec1ae39e6a707b6c54256b37b4ff4aebb9efc49443ec28a4340c535f0b",
+      "installMode": "copy"
+    },
     "supabase-postgres-best-practices": {
       "source": "supabase/agent-skills",
       "sourceType": "github",
       "skillPath": "skills/supabase-postgres-best-practices/SKILL.md",
-      "computedHash": "768f9a7532780a72165f79c91d71a4bf82abd9ed31045238c2acb40322fc1d0a"
+      "computedHash": "80f1413946736f803d65f48568979c41b34465febc54d57a9df34a0a53f5253d"
+    },
+    "task-completion": {
+      "source": "../../../../ai-framework-template/ai-framework/.ai",
+      "sourceType": "local",
+      "computedHash": "6d69ac3018738e827c71cc4385f7fbdeab22c5365ae283a1eec8176fe4353cde",
+      "installMode": "copy"
+    },
+    "testing": {
+      "source": "../../../../ai-framework-template/ai-framework/.ai",
+      "sourceType": "local",
+      "computedHash": "df8634ed08154d000549b11707c7ddfe9a9f0fb45065bfbda6dba4e8e46890fe",
+      "installMode": "copy"
+    },
+    "typescript": {
+      "source": "../../../../ai-framework-template/ai-framework/.ai",
+      "sourceType": "local",
+      "computedHash": "540286b6b6961487128e7c2a22c29b45d54becec323e4fbf56cb449d5a9eaff1",
+      "installMode": "copy"
     }
   }
 }

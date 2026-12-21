@@ -1,0 +1,10 @@
+{
+  "Package": "com.takas.songlistapp",
+  "VersionCode": "10",
+  "TargetSdk": "36",
+  "PlayBilling": true,
+  "BroadStoragePermissions": [],
+  "UploadCertificate": "SHA1: 51:DB:86:95:41:F0:59:CD:1D:A3:50:A3:CF:D0:CB:91:0A:8A:EB:A1",
+  "SHA256": "0834C8EF06FDB9CC7714BA4E5779FA40A5B8AEE229E29CE5A710FE9DBC87CDA5",
+  "Readiness": "Validation only; Play product IDs/backend/live purchases pending"
+}

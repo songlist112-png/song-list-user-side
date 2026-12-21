@@ -11,6 +11,7 @@ class SettingsSyncCoordinator {
     required Isar isar,
     LocalSettingsDataSource? local,
     RemoteSettingsDataSource? remote,
+    this.checkCurrent,
   }) : // Local store stays injectable while the constructor stays conventional.
        // ignore: prefer_initializing_formals
        _isar = isar,
@@ -20,6 +21,7 @@ class SettingsSyncCoordinator {
   final Isar _isar;
   final LocalSettingsDataSource _local;
   final RemoteSettingsDataSource _remote;
+  final void Function()? checkCurrent;
 
   bool handles(SyncQueue item) => item.entityType == 'user_preferences';
 
@@ -39,6 +41,7 @@ class SettingsSyncCoordinator {
     if (pending.isNotEmpty) return;
 
     final remote = await _remote.fetch(userId: userId);
+    checkCurrent?.call();
     if (remote == null) return;
     final local = await _local.read();
     if (local != null &&
@@ -46,6 +49,7 @@ class SettingsSyncCoordinator {
         local.darkMode == remote.darkMode) {
       return;
     }
+    checkCurrent?.call();
     await _local.write(remote);
   }
 }

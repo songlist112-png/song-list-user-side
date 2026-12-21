@@ -79,6 +79,7 @@ void main() {
       ),
     );
 
+    await tester.ensureVisible(find.text('Log out / Use another account'));
     await tester.tap(find.text('Log out / Use another account'));
     await tester.pump();
 

@@ -1,3 +1,5 @@
+import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -23,8 +25,18 @@ class NativeGoogleAuthClient implements GoogleAuthClient {
 
   @override
   Future<GoogleSignInAuthentication?> authenticate() async {
-    final user = await _googleSignIn.signIn();
-    return user?.authentication;
+    try {
+      final user = await _googleSignIn.signIn();
+      return await user?.authentication;
+    } on PlatformException catch (error) {
+      final status = RegExp(
+        r':\s*(\d{1,5})(?=:|$)',
+      ).firstMatch(error.message ?? '')?.group(1);
+      debugPrint(
+        'Google sign-in native failure: code=${error.code}, Android status=${status ?? 'unknown'}',
+      );
+      rethrow;
+    }
   }
 
   @override
@@ -63,11 +75,21 @@ class AuthController {
       throw const FormatException('Google authentication returned no ID token');
     }
 
-    await _supabase.auth.signInWithIdToken(
-      provider: OAuthProvider.google,
-      idToken: idToken,
-      accessToken: authentication.accessToken,
-    );
+    try {
+      await _supabase.auth.signInWithIdToken(
+        provider: OAuthProvider.google,
+        idToken: idToken,
+        accessToken: authentication.accessToken,
+      );
+    } on AuthException catch (error) {
+      final reason = error.message.startsWith('Unacceptable audience:')
+          ? 'unacceptable_audience'
+          : 'unspecified';
+      debugPrint(
+        'Google sign-in Supabase failure: code=${error.code ?? 'unknown'}, status=${error.statusCode ?? 'unknown'}, reason=$reason',
+      );
+      rethrow;
+    }
     return true;
   }
 

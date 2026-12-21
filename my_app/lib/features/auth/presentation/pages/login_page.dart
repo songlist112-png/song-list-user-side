@@ -8,6 +8,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../../../../core/constants/app_name.dart';
 import '../../../../shared/widgets/app_snackbar.dart';
 import '../controllers/auth_controller.dart';
 
@@ -105,11 +106,11 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                         'assets/images/app-logo.png',
                         width: logoSize,
                         height: logoSize,
-                        semanticLabel: 'Song List app logo',
+                        semanticLabel: '$appName app logo',
                       ),
                       const SizedBox(height: 8),
                       const Text(
-                        'Song List',
+                        appName,
                         textAlign: TextAlign.center,
                         style: TextStyle(
                           color: Colors.white,

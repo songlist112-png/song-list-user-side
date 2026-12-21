@@ -1,0 +1,17 @@
+2026-11-18 07:53:25.983 +08 [28632] LOG:  starting PostgreSQL 17.9 on x86_64-windows, compiled by msvc-19.44.35225, 64-bit
+2026-11-18 07:53:25.984 +08 [28632] LOG:  listening on IPv4 address "127.0.0.1", port 52936
+2026-11-18 07:53:26.032 +08 [6112] LOG:  database system was shut down at 2026-11-18 07:53:19 +08
+2026-11-18 07:53:26.054 +08 [28632] LOG:  database system is ready to accept connections
+2026-11-18 07:54:19.240 +08 [25940] ERROR:  Legacy migration leaves existing bucket public
+2026-11-18 07:54:19.240 +08 [25940] CONTEXT:  PL/pgSQL function inline_code_block line 1 at ASSERT
+2026-11-18 07:54:19.240 +08 [25940] STATEMENT:  do $$ begin assert (select not public from storage.buckets where id='attachments'), 'Legacy migration leaves existing bucket public'; end; $$;
+2026-11-18 07:55:16.168 +08 [25084] ERROR:  role "anon" cannot be dropped because some objects depend on it
+2026-11-18 07:55:16.168 +08 [25084] DETAIL:  1 object in database postgres
+2026-11-18 07:55:16.168 +08 [25084] STATEMENT:  drop role anon; drop role authenticated; drop role service_role;
+2026-11-18 07:57:38.018 +08 [28632] LOG:  received fast shutdown request
+2026-11-18 07:57:38.018 +08 [28632] LOG:  aborting any active transactions
+2026-11-18 07:57:38.025 +08 [28632] LOG:  background worker "logical replication launcher" (PID 964) exited with exit code 1
+2026-11-18 07:57:38.026 +08 [26796] LOG:  shutting down
+2026-11-18 07:57:38.026 +08 [26796] LOG:  checkpoint starting: shutdown immediate
+2026-11-18 07:57:38.338 +08 [26796] LOG:  checkpoint complete: wrote 1137 buffers (6.9%); 0 WAL file(s) added, 0 removed, 0 recycled; write=0.303 s, sync=0.001 s, total=0.312 s; sync files=0, longest=0.000 s, average=0.000 s; distance=5158 kB, estimate=5158 kB; lsn=0/1A7BE98, redo lsn=0/1A7BE98
+2026-11-18 07:57:39.663 +08 [28632] LOG:  database system is shut down

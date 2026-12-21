@@ -2,9 +2,9 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 
 import '../../../auth/presentation/controllers/auth_controller.dart';
+import '../../../auth/presentation/widgets/sign_out_loading.dart';
 import '../providers/subscription_provider.dart';
 import 'subscription_modal.dart';
 
@@ -41,19 +41,17 @@ class _SubscriptionGateState extends ConsumerState<SubscriptionGate>
     }
   }
 
-  Future<void> _signOut() async {
-    await ref.read(authControllerProvider).signOut();
-    if (mounted) context.go('/login');
-  }
+  Future<void> _signOut() =>
+      signOutWithLoading(context, ref.read(authControllerProvider));
 
   @override
   Widget build(BuildContext context) {
     final state = ref.watch(subscriptionGateProvider);
     if (state.status == SubscriptionGateStatus.entitled) return widget.child;
 
-    return ColoredBox(
-      color: const Color(0xFF06152F),
-      child: SafeArea(
+    return Scaffold(
+      backgroundColor: const Color(0xFF06152F),
+      body: SafeArea(
         child: Center(
           child: state.status == SubscriptionGateStatus.loading
               ? const _ValidationProgress()

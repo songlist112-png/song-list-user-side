@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 
 import '../../../../core/services/sync_service.dart';
 import '../../../auth/presentation/controllers/auth_controller.dart';
+import '../../../auth/presentation/widgets/sign_out_loading.dart';
 import '../pages/initial_sync_page.dart';
 
 class InitialSyncGate extends ConsumerStatefulWidget {
@@ -18,10 +18,8 @@ class InitialSyncGate extends ConsumerStatefulWidget {
 class _InitialSyncGateState extends ConsumerState<InitialSyncGate> {
   Future<void> _retry() => ref.read(syncServiceProvider).synchronize();
 
-  Future<void> _signOut() async {
-    await ref.read(authControllerProvider).signOut();
-    if (mounted) context.go('/login');
-  }
+  Future<void> _signOut() =>
+      signOutWithLoading(context, ref.read(authControllerProvider));
 
   @override
   Widget build(BuildContext context) {

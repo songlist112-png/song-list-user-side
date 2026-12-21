@@ -8,6 +8,8 @@ class Song {
   final SongCreatorType creatorType;
   final bool canEdit;
   final String title;
+  final int? position;
+  final DateTime? createdAt;
   final String? artistName;
   final int? tempo;
   final String? key; // C, D, E, F, G, A, B
@@ -22,6 +24,8 @@ class Song {
     required this.id,
     required this.title,
     this.createdBy,
+    this.position,
+    this.createdAt,
     this.creatorType = SongCreatorType.user,
     this.canEdit = true,
     this.artistName,
@@ -67,6 +71,8 @@ class Song {
       creatorType: creatorType ?? this.creatorType,
       canEdit: canEdit ?? this.canEdit,
       title: title ?? this.title,
+      position: position,
+      createdAt: createdAt,
       artistName: artistName ?? this.artistName,
       tempo: tempo ?? this.tempo,
       key: key ?? this.key,

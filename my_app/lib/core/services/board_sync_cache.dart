@@ -15,14 +15,27 @@ import '../../shared/models/song_list.dart';
 /// Applies remote pages to the denormalized board cache using one Isar write
 /// transaction per page. Pending local boards are never overwritten.
 class BoardSyncCache {
-  BoardSyncCache({required Isar isar, required this.userId})
+  BoardSyncCache({required Isar isar, required this.userId, this.checkCurrent})
     : // Keep the conventional public `isar` argument while storage is private.
       // ignore: prefer_initializing_formals
       _isar = isar;
 
   final Isar _isar;
   final String userId;
+  final void Function()? checkCurrent;
   bool _currentUserIsAdmin = false;
+
+  Future<bool> needsCatalogFor(SyncStructureDelta delta) async {
+    final activeBoards = delta.boards.where(_isActive);
+    if (activeBoards.isEmpty) return false;
+    final cached = {for (final row in await _localRows()) row.uuid: row};
+    return activeBoards.any((row) {
+      final existing = cached[row['id']];
+      if (existing == null) return true;
+      final board = BoardCodec.decode(existing.document);
+      return board.labels.isEmpty || board.artists.isEmpty;
+    });
+  }
 
   Future<void> applyStructure(
     SyncStructureDelta delta, {
@@ -73,7 +86,21 @@ class BoardSyncCache {
     for (final row in delta.boards.where(_isActive)) {
       final id = row['id'] as String;
       activeBoardIds.add(id);
-      if (dirtyIds.contains(id)) continue;
+      if (dirtyIds.contains(id)) {
+        final existing = boards[id]!;
+        boards[id] = existing.copyWith(
+          labels: [
+            ...labels.where((label) => !label.canEdit),
+            ...existing.labels.where((label) => label.canEdit),
+          ],
+          artists: [
+            ...artists.where((artist) => !artist.canEdit),
+            ...existing.artists.where((artist) => artist.canEdit),
+          ],
+        );
+        changedIds.add(id);
+        continue;
+      }
       boards[id] = _boardFromRow(
         row,
         columns: columnsByBoard[id] ?? const [],
@@ -194,9 +221,11 @@ class BoardSyncCache {
     Set<String> changedIds,
   ) {
     for (final entry in boards.entries.toList()) {
-      if (dirtyIds.contains(entry.key)) continue;
       final labels = {for (final item in entry.value.labels) item.id: item};
       for (final row in changes) {
+        if (dirtyIds.contains(entry.key) && row['created_by'] == userId) {
+          continue;
+        }
         final id = row['id'] as String;
         if (_isActive(row)) {
           labels[id] = _labelFromRow(row);
@@ -216,9 +245,11 @@ class BoardSyncCache {
     Set<String> changedIds,
   ) {
     for (final entry in boards.entries.toList()) {
-      if (dirtyIds.contains(entry.key)) continue;
       final artists = {for (final item in entry.value.artists) item.id: item};
       for (final row in changes) {
+        if (dirtyIds.contains(entry.key) && row['created_by'] == userId) {
+          continue;
+        }
         final id = row['id'] as String;
         if (_isActive(row)) {
           artists[id] = _artistFromRow(row);
@@ -256,18 +287,34 @@ class BoardSyncCache {
     }
     final board = boards[targetBoardId]!;
     final song = _songFromRow(row, previous);
-    final position = (row['position'] as num?)?.toInt() ?? 0;
     boards[targetBoardId] = board.copyWith(
       columns: board.columns
           .map((column) {
             if (column.id != targetColumnId) return column;
             final songs = [...column.songs];
-            songs.insert(position.clamp(0, songs.length), song);
+            final nextIndex = songs.indexWhere(
+              (existing) => _compareSongOrder(song, existing) < 0,
+            );
+            songs.insert(nextIndex == -1 ? songs.length : nextIndex, song);
             return column.copyWith(songs: songs);
           })
           .toList(growable: false),
     );
     changedIds.add(targetBoardId);
+  }
+
+  // Match the admin portal's position, creation time, and ID ordering.
+  static int _compareSongOrder(Song a, Song b) {
+    if (b.position == null) return -1;
+    final position = a.position!.compareTo(b.position!);
+    if (position != 0) return position;
+    final createdAt = _compareCreatedAt(a.createdAt, b.createdAt);
+    return createdAt == 0 ? a.id.compareTo(b.id) : createdAt;
+  }
+
+  static int _compareCreatedAt(DateTime? a, DateTime? b) {
+    if (a == null) return b == null ? 0 : 1;
+    return b == null ? -1 : a.compareTo(b);
   }
 
   Map<String, List<SongColumn>> _initialColumns(
@@ -328,8 +375,13 @@ class BoardSyncCache {
         .toList(growable: false);
     if (puts.isEmpty && deletes.isEmpty) return;
     await _isar.writeTxn(() async {
+      checkCurrent?.call();
       if (puts.isNotEmpty) await _isar.cachedBoards.putAll(puts);
-      if (deletes.isNotEmpty) await _isar.cachedBoards.deleteAll(deletes);
+      if (deletes.isNotEmpty) {
+        checkCurrent?.call();
+        await _isar.cachedBoards.deleteAll(deletes);
+      }
+      checkCurrent?.call();
     });
   }
 
@@ -371,6 +423,8 @@ class BoardSyncCache {
           : SongCreatorType.admin,
       canEdit: isOwner,
       title: row['title'] as String,
+      position: (row['position'] as num?)?.toInt() ?? 0,
+      createdAt: DateTime.tryParse(row['created_at'] as String? ?? ''),
       artistName: row['artist_name'] as String?,
       tempo: row['tempo'] as int?,
       key: row['key_root'] as String?,

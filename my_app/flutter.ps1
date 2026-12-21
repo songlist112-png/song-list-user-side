@@ -1,6 +1,6 @@
 param(
     [Parameter(Mandatory = $true)]
-    [ValidateSet("run", "apk", "reset")]
+    [ValidateSet("run", "apk","aab", "reset")]
     [string]$Command
 )
 
@@ -19,6 +19,11 @@ switch ($Command) {
     "apk" {
         flutter build apk --release --dart-define-from-file=$DefinesFile
     }
+
+    "aab" {
+        flutter build appbundle --release --dart-define-from-file=$DefinesFile
+    }
+
     "reset" {
         flutter clean
         if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }

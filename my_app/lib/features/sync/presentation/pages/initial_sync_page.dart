@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 
+import '../../../../core/constants/app_name.dart';
 import '../../../../core/services/sync_service.dart';
 
 class InitialSyncPage extends StatelessWidget {
@@ -137,6 +139,18 @@ class _SetupCard extends StatelessWidget {
           TextButton(
             onPressed: onSignOut,
             child: const Text('Use another account'),
+          ),
+          TextButton(
+            onPressed: () => context.push('/account/delete'),
+            child: const Text('Request account deletion'),
+          ),
+          TextButton(
+            onPressed: () => context.push('/subscription'),
+            child: const Text('Plans & Billing'),
+          ),
+          TextButton(
+            onPressed: () => context.push('/privacy'),
+            child: const Text('Privacy Policy'),
           ),
         ],
       ),
@@ -306,7 +320,7 @@ class _BrandMark extends StatelessWidget {
           child: FittedBox(
             fit: BoxFit.scaleDown,
             child: Text(
-              'Song List',
+              appName,
               maxLines: 1,
               style: TextStyle(
                 color: colors.onSurface,

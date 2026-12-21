@@ -78,9 +78,7 @@ void main() {
     expect(find.text('Edited'), findsOneWidget);
   });
 
-  testWidgets('song card shows library status for admin-created song', (
-    tester,
-  ) async {
+  testWidgets('song card shows without a library badge', (tester) async {
     await tester.pumpWidget(
       const MaterialApp(
         home: Scaffold(
@@ -96,7 +94,7 @@ void main() {
       ),
     );
 
-    expect(find.text('Library'), findsOneWidget);
+    expect(find.text('Library'), findsNothing);
   });
 
   testWidgets('keeps BPM together beside Hebrew artist text', (tester) async {
@@ -135,7 +133,6 @@ void main() {
               title: 'Dark list',
               songs: [Song(id: 'song', title: 'Dark card')],
             ),
-            isViewMode: true,
           ),
         ),
       ),
@@ -145,7 +142,12 @@ void main() {
         .widgetList<Container>(find.byType(Container))
         .map((widget) => (widget.decoration as BoxDecoration?)?.color);
     expect(containerColors, contains(AppColors.bgColumnDark));
-    expect(containerColors, contains(AppColors.bgCardDark));
+    expect(
+      tester
+          .widgetList<Material>(find.byType(Material))
+          .map((item) => item.color),
+      contains(AppColors.bgCardDark),
+    );
     expect(AppTheme.darkTheme.scaffoldBackgroundColor, AppColors.bg);
     expect(
       Theme.of(tester.element(find.text('Dark card'))).brightness,
@@ -169,13 +171,13 @@ void main() {
                     'Admin lyrics\nMy personal note\nSecond admin line',
               ),
               isExpanded: true,
-              onPersonalEdit: () {},
             ),
           ),
         ),
       ),
     );
 
+    expect(find.byTooltip('Edit personal lyrics and notes'), findsNothing);
     final richText = tester.widget<RichText>(
       find.byWidgetPredicate(
         (widget) =>
@@ -207,7 +209,6 @@ void main() {
             body: SongCardWidget(
               song: const Song(id: '1', title: 'Zoom song', lyrics: lyrics),
               isExpanded: true,
-              isViewMode: true,
             ),
           ),
         ),
