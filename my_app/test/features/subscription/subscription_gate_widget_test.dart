@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
@@ -23,6 +24,21 @@ class _GateRepository implements SubscriptionRepository {
     if (remoteError case final error?) throw error;
     return remote!;
   }
+}
+
+class _RecheckRepository implements SubscriptionRepository {
+  _RecheckRepository(this.first);
+
+  final SubscriptionEntitlement first;
+  final recheck = Completer<SubscriptionEntitlement>();
+  int calls = 0;
+
+  @override
+  Future<SubscriptionEntitlement?> loadCached(String userId) async => first;
+
+  @override
+  Future<SubscriptionEntitlement> validate(String userId) =>
+      ++calls == 1 ? Future.value(first) : recheck.future;
 }
 
 void main() {
@@ -162,5 +178,71 @@ void main() {
 
     expect(find.text('Connect to verify'), findsOneWidget);
     expect(find.text('Protected application content'), findsNothing);
+  });
+
+  group('re-check when the access deadline passes', () {
+    late DateTime now;
+    late _RecheckRepository repository;
+
+    Future<void> openAndReachDeadline(WidgetTester tester) async {
+      now = validatedAt;
+      repository = _RecheckRepository(
+        entitlement(
+          status: SubscriptionStatus.active,
+          plan: 'monthly',
+          expiresAt: validatedAt.add(const Duration(days: 30)),
+          offlineGraceUntil: validatedAt.add(const Duration(minutes: 3)),
+        ),
+      );
+      final controller = SubscriptionGateController(
+        repository,
+        () => 'user-1',
+        clock: () => now,
+      );
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            subscriptionGateProvider.overrideWith((ref) => controller),
+          ],
+          child: const MaterialApp(
+            home: SubscriptionGate(child: Scaffold(body: TextField())),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextField), 'my search');
+
+      now = repository.first.offlineGraceUntil;
+      await tester.pump(const Duration(minutes: 3));
+      await tester.pump();
+      expect(repository.calls, 2);
+    }
+
+    testWidgets('keeps the open screen and its state', (tester) async {
+      await openAndReachDeadline(tester);
+      expect(find.byType(CircularProgressIndicator), findsNothing);
+      expect(find.text('my search'), findsOneWidget);
+
+      repository.recheck.complete(
+        entitlement(
+          status: SubscriptionStatus.active,
+          plan: 'monthly',
+          expiresAt: validatedAt.add(const Duration(days: 30)),
+        ),
+      );
+      await tester.pump();
+      await tester.pump();
+      expect(find.text('my search'), findsOneWidget);
+    });
+
+    testWidgets('locks when the server never answers', (tester) async {
+      await openAndReachDeadline(tester);
+
+      await tester.pump(SubscriptionGateController.validationTimeout);
+      await tester.pumpAndSettle();
+
+      expect(find.text('Connect to verify'), findsOneWidget);
+      expect(find.byType(TextField), findsNothing);
+    });
   });
 }
