@@ -44,11 +44,7 @@ class SettingsSyncCoordinator {
     checkCurrent?.call();
     if (remote == null) return;
     final local = await _local.read();
-    if (local != null &&
-        local.lyricsFontScale == remote.lyricsFontScale &&
-        local.darkMode == remote.darkMode) {
-      return;
-    }
+    if (local?.toEntity() == remote.toEntity()) return;
     checkCurrent?.call();
     await _local.write(remote);
   }

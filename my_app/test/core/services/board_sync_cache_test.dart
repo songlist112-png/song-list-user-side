@@ -76,6 +76,13 @@ void main() {
             'file_type': 'application/pdf',
             'file_size': 123,
           },
+          {
+            'id': 'attachment-2',
+            'file_url':
+                'song-1/a4000000-0000-4000-8000-000000000001-web-chart.pdf',
+            'file_type': 'application/pdf',
+            'file_size': 123,
+          },
         ],
       ),
     ]);
@@ -85,7 +92,12 @@ void main() {
       'song-1',
       'song-2',
     ]);
-    final attachment = board.columns.single.songs.first.attachments.single;
+    final attachments = board.columns.single.songs.first.attachments;
+    expect(attachments.map((item) => item.name), [
+      'chart.pdf',
+      'web-chart.pdf',
+    ]);
+    final attachment = attachments.first;
     expect(attachment.storagePath, contains('chart.pdf'));
     expect(attachment.localPath, isNull);
   });

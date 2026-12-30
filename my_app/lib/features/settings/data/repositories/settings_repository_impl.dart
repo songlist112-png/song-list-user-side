@@ -86,6 +86,7 @@ class SettingsRepositoryImpl implements SettingsRepository {
       'dark_mode': model.darkMode,
       'view_mode': model.viewMode,
       'wide_song_columns': model.wideSongColumns,
+      'show_labels': model.showLabels,
       'updated_at': now.toIso8601String(),
     };
     await _isar.writeTxn(() async {

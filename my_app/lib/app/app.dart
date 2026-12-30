@@ -40,7 +40,7 @@ class _MyAppState extends ConsumerState<MyApp> with WidgetsBindingObserver {
       }
     });
     // Uncomment to block screenshots and screen recordings on Android and iOS.
-    // unawaited(ScreenCaptureProtection.acquire());
+    unawaited(ScreenCaptureProtection.acquire());
   }
 
   @override

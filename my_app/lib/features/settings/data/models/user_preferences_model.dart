@@ -10,6 +10,7 @@ class UserPreferencesModel {
     required this.darkMode,
     this.viewMode = false,
     this.wideSongColumns = false,
+    this.showLabels = true,
   });
 
   factory UserPreferencesModel.fromEntity(UserPreferences preferences) {
@@ -18,6 +19,7 @@ class UserPreferencesModel {
       darkMode: preferences.darkMode,
       viewMode: preferences.viewMode,
       wideSongColumns: preferences.wideSongColumns,
+      showLabels: preferences.showLabels,
     );
   }
 
@@ -29,6 +31,7 @@ class UserPreferencesModel {
       darkMode: json['dark_mode'] as bool? ?? false,
       viewMode: json['view_mode'] as bool? ?? false,
       wideSongColumns: json['wide_song_columns'] as bool? ?? false,
+      showLabels: json['show_labels'] as bool? ?? true,
     );
   }
 
@@ -36,6 +39,7 @@ class UserPreferencesModel {
   final bool darkMode;
   final bool viewMode;
   final bool wideSongColumns;
+  final bool showLabels;
 
   UserPreferences toEntity() {
     return UserPreferences(
@@ -43,6 +47,7 @@ class UserPreferencesModel {
       darkMode: darkMode,
       viewMode: viewMode,
       wideSongColumns: wideSongColumns,
+      showLabels: showLabels,
     );
   }
 
@@ -52,6 +57,7 @@ class UserPreferencesModel {
       'dark_mode': darkMode,
       'view_mode': viewMode,
       'wide_song_columns': wideSongColumns,
+      'show_labels': showLabels,
     };
   }
 }

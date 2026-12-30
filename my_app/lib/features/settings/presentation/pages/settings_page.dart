@@ -86,6 +86,19 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                       'Wide Song Columns',
                     ),
                   ),
+                  const Divider(height: 1),
+                  SwitchListTile.adaptive(
+                    secondary: const Icon(Icons.label_outline),
+                    title: const Text('Show Labels'),
+                    subtitle: const Text('Display labels on song cards'),
+                    value: preferences.showLabels,
+                    onChanged: (enabled) => _updatePreference(
+                      () => ref
+                          .read(settingsProvider.notifier)
+                          .updateShowLabels(enabled),
+                      'Show Labels',
+                    ),
+                  ),
                 ],
               ),
             ),

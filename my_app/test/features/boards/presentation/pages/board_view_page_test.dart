@@ -454,6 +454,41 @@ void main() {
     expect(pager.controller?.viewportFraction, 0.96);
   });
 
+  testWidgets('Show Labels hides and restores labels on song cards', (
+    tester,
+  ) async {
+    await _pumpBoardPage(
+      tester,
+      board: SongList(
+        id: 'board',
+        ownerId: 'admin',
+        name: 'Admin board',
+        canEdit: false,
+        createdAt: DateTime.utc(2026),
+        labels: const [Label(id: 'label', name: 'Worship', canEdit: false)],
+        columns: const [
+          SongColumn(
+            id: 'column',
+            title: 'Songs',
+            songs: [
+              Song(id: 'song', title: 'Labelled song', labels: ['label']),
+            ],
+          ),
+        ],
+      ),
+      preferences: const UserPreferences(showLabels: false),
+    );
+    expect(find.text('Labelled song'), findsOneWidget);
+    expect(find.text('Worship'), findsNothing);
+
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(BoardViewPage)),
+    );
+    await container.read(settingsProvider.notifier).updateShowLabels(true);
+    await tester.pumpAndSettle();
+    expect(find.text('Worship'), findsOneWidget);
+  });
+
   testWidgets('board back clears remembered board and opens selector', (
     tester,
   ) async {
@@ -571,6 +606,8 @@ Future<_MockBoardRepository> _pumpBoardPage(
   when(
     () => settingsRepository.load(preferRemote: any(named: 'preferRemote')),
   ).thenAnswer((_) async => preferences);
+  registerFallbackValue(preferences);
+  when(() => settingsRepository.save(any())).thenAnswer((_) async {});
 
   await tester.pumpWidget(
     ProviderScope(
