@@ -927,9 +927,10 @@ class SyncService {
     }
     return _attachmentDownloads.putIfAbsent(
       storagePath,
-      () => _downloadAndCacheAttachment(
-        attachment,
-      ).whenComplete(() => _attachmentDownloads.remove(storagePath)),
+      () => _downloadAndCacheAttachment(attachment).whenComplete(() {
+        // Block body: returning the removed future would make it await itself.
+        _attachmentDownloads.remove(storagePath);
+      }),
     );
   }
 
@@ -940,10 +941,9 @@ class SyncService {
     final key = '${profile.userId}:$avatarUrl';
     return _avatarDownloads.putIfAbsent(
       key,
-      () => _downloadAndCacheAvatar(
-        profile,
-        avatarUrl,
-      ).whenComplete(() => _avatarDownloads.remove(key)),
+      () => _downloadAndCacheAvatar(profile, avatarUrl).whenComplete(() {
+        _avatarDownloads.remove(key);
+      }),
     );
   }
 
@@ -1076,11 +1076,12 @@ class SyncService {
   ) async {
     final userId = Supabase.instance.client.auth.currentUser?.id;
     if (userId == null) return;
-    final rows = await _isar.cachedBoards
-        .filter()
-        .accountIdEqualTo(userId)
-        .findAll();
     await _isar.writeTxn(() async {
+      // Read inside the transaction: card covers download several files at once.
+      final rows = await _isar.cachedBoards
+          .filter()
+          .accountIdEqualTo(userId)
+          .findAll();
       for (final row in rows) {
         final board = BoardCodec.decode(row.document);
         final updated = _replaceAttachmentPath(board, attachment, localPath);
@@ -1102,7 +1103,9 @@ class SyncService {
     final columns = board.columns.map((column) {
       final songs = column.songs.map((song) {
         final attachments = song.attachments.map((item) {
-          if (!_sameAttachment(item, target)) return item;
+          if (!_sameAttachment(item, target) || item.localPath == localPath) {
+            return item;
+          }
           changed = true;
           return SongAttachment(
             id: item.id,

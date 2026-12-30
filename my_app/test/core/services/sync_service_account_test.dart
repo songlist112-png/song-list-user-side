@@ -18,6 +18,7 @@ import 'package:my_app/database/remote/datasources/song_remote_datasource.dart';
 import 'package:my_app/database/remote/models/sync_pull_models.dart';
 import 'package:my_app/features/settings/data/settings_sync_coordinator.dart';
 import 'package:my_app/features/support/sync/support_sync_coordinator.dart';
+import 'package:my_app/shared/models/song_attachment.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 class _Remote extends Mock implements SyncRemoteDataSource {}
@@ -66,6 +67,43 @@ void main() {
   tearDown(() async {
     await isar.close(deleteFromDisk: true);
     await directory.delete(recursive: true);
+  });
+
+  test('file downloads finish instead of waiting on themselves', () async {
+    final service = SyncService(
+      isar: isar,
+      remote: _Remote(),
+      connectivity: _Connectivity(),
+      currentSession: () => null,
+    );
+    final avatar = File('${directory.path}/avatar.png');
+    await avatar.writeAsBytes([1]);
+    final profile = Profile()
+      ..userId = 'A'
+      ..avatarUrl = 'https://example.test/avatar.png'
+      ..avatarLocalPath = avatar.path;
+    expect(
+      await service
+          .cacheProfileAvatar(profile)
+          .timeout(const Duration(seconds: 2)),
+      avatar.path,
+    );
+
+    // No path plugin in tests, so this must fail, not hang.
+    await expectLater(
+      service
+          .downloadAttachment(
+            const SongAttachment(
+              id: 'a',
+              name: 'lyrics.png',
+              storagePath: 'song/lyrics.png',
+              fileType: 'image/png',
+              fileSize: 1,
+            ),
+          )
+          .timeout(const Duration(seconds: 2)),
+      throwsA(isNot(isA<TimeoutException>())),
+    );
   });
 
   for (final switchesAccount in [false, true]) {

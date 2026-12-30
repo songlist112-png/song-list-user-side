@@ -9,6 +9,7 @@ import '../../../settings/presentation/providers/settings_provider.dart';
 import '../../../settings/presentation/widgets/text_zoom_control.dart';
 import '../../../songs/presentation/widgets/personal_lyrics_text.dart';
 import '../../../songs/presentation/widgets/protected_lyrics_text.dart';
+import 'attachment_cover.dart';
 
 class SongCardWidget extends StatelessWidget {
   final Song song;
@@ -18,6 +19,7 @@ class SongCardWidget extends StatelessWidget {
   final VoidCallback? onTap;
   final Widget? actions;
   final List<Label> availableLabels;
+  final AttachmentLoader? onLoadAttachment;
 
   const SongCardWidget({
     super.key,
@@ -28,6 +30,7 @@ class SongCardWidget extends StatelessWidget {
     this.onTap,
     this.actions,
     this.availableLabels = const [],
+    this.onLoadAttachment,
   });
 
   @override
@@ -47,6 +50,8 @@ class SongCardWidget extends StatelessWidget {
         if (song.labels.contains(label.id)) _labelChip(label),
     ];
     final hasAttachments = song.attachments.isNotEmpty;
+    final loadAttachment = onLoadAttachment;
+    final cover = coverAttachment(song.attachments);
     final borderRadius = BorderRadius.circular(10);
 
     return DecoratedBox(
@@ -58,84 +63,100 @@ class SongCardWidget extends StatelessWidget {
         color: colors.surface,
         borderRadius: borderRadius,
         clipBehavior: Clip.antiAlias,
-        child: Semantics(
-          expanded: onTap == null ? null : isExpanded,
-          child: InkWell(
-            onTap: onTap,
-            child: Container(
-              constraints: BoxConstraints(
-                minHeight: onTap == null ? 0 : kMinInteractiveDimension,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            if (cover != null && loadAttachment != null)
+              AttachmentCover(
+                key: ValueKey(cover.id ?? cover.name),
+                attachment: cover,
+                attachments: song.attachments,
+                load: loadAttachment,
               ),
-              padding: const EdgeInsets.all(10),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Row(
-                    children: [
-                      Expanded(
-                        child: Text(
-                          song.title,
-                          style: TextStyle(
-                            fontSize: 15,
-                            fontWeight: FontWeight.w600,
-                            color: colors.onSurface,
-                          ),
-                        ),
-                      ),
-                      if (onTap != null) ...[
-                        const SizedBox(width: 4),
-                        Icon(
-                          isExpanded ? Icons.expand_less : Icons.expand_more,
-                          size: 18,
-                          color: colors.onSurfaceVariant,
-                        ),
-                      ],
-                      ?actions,
-                    ],
+            Semantics(
+              expanded: onTap == null ? null : isExpanded,
+              child: InkWell(
+                onTap: onTap,
+                child: Container(
+                  constraints: BoxConstraints(
+                    minHeight: onTap == null ? 0 : kMinInteractiveDimension,
                   ),
-                  if (song.hasPersonalEdit ||
-                      metaItems.isNotEmpty ||
-                      hasAttachments) ...[
-                    const SizedBox(height: 6),
-                    Row(
-                      children: [
-                        if (song.hasPersonalEdit) ...[
-                          const _StatusPill(
-                            label: 'Edited',
-                            color: AppColors.personalEdit,
-                          ),
-                          if (metaItems.isNotEmpty || hasAttachments)
-                            const SizedBox(width: 10),
-                        ],
-                        if (metaItems.isNotEmpty)
+                  padding: const EdgeInsets.all(10),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Row(
+                        children: [
                           Expanded(
-                            child: Text.rich(
-                              TextSpan(
-                                style: metaStyle,
-                                children: _joinMeta(metaItems, metaStyle),
+                            child: Text(
+                              song.title,
+                              style: TextStyle(
+                                fontSize: 15,
+                                fontWeight: FontWeight.w600,
+                                color: colors.onSurface,
                               ),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
                             ),
                           ),
-                        if (hasAttachments) ...[
-                          const SizedBox(width: 8),
-                          _AttachmentCount(count: song.attachments.length),
+                          if (onTap != null) ...[
+                            const SizedBox(width: 4),
+                            Icon(
+                              isExpanded
+                                  ? Icons.expand_less
+                                  : Icons.expand_more,
+                              size: 18,
+                              color: colors.onSurfaceVariant,
+                            ),
+                          ],
+                          ?actions,
                         ],
+                      ),
+                      if (song.hasPersonalEdit ||
+                          metaItems.isNotEmpty ||
+                          hasAttachments) ...[
+                        const SizedBox(height: 6),
+                        Row(
+                          children: [
+                            if (song.hasPersonalEdit) ...[
+                              const _StatusPill(
+                                label: 'Edited',
+                                color: AppColors.personalEdit,
+                              ),
+                              if (metaItems.isNotEmpty || hasAttachments)
+                                const SizedBox(width: 10),
+                            ],
+                            if (metaItems.isNotEmpty)
+                              Expanded(
+                                child: Text.rich(
+                                  TextSpan(
+                                    style: metaStyle,
+                                    children: _joinMeta(metaItems, metaStyle),
+                                  ),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                              ),
+                            if (hasAttachments) ...[
+                              const SizedBox(width: 8),
+                              _AttachmentCount(count: song.attachments.length),
+                            ],
+                          ],
+                        ),
                       ],
-                    ),
-                  ],
-                  if (labelChips.isNotEmpty) ...[
-                    const SizedBox(height: 8),
-                    Wrap(spacing: 4, runSpacing: 4, children: labelChips),
-                  ],
-                  if (isExpanded && song.displayedLyrics?.isNotEmpty == true)
-                    _LyricsSection(song: song),
-                ],
+                      if (labelChips.isNotEmpty) ...[
+                        const SizedBox(height: 8),
+                        Wrap(spacing: 4, runSpacing: 4, children: labelChips),
+                      ],
+                      if (isExpanded &&
+                          song.displayedLyrics?.isNotEmpty == true)
+                        _LyricsSection(song: song),
+                    ],
+                  ),
+                ),
               ),
             ),
-          ),
+          ],
         ),
       ),
     );

@@ -77,6 +77,7 @@ class _BoardViewPageState extends ConsumerState<BoardViewPage> {
       expandedSongIds: _expandedSongIds,
       onSongExpansionToggle: _toggleSongExpansion,
       availableLabels: _globalShowLabels ? _songList.labels : const [],
+      onLoadAttachment: _repository.downloadAttachment,
       onAddSong: canManage && !hasFilters
           ? () => _openSongEditor(column.id)
           : null,

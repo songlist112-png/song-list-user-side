@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../../shared/models/label.dart';
 import '../../../../shared/models/song.dart';
 import '../../../../shared/models/song_column.dart';
+import 'attachment_cover.dart';
 import 'song_card_widget.dart';
 
 class SongColumnWidget extends StatefulWidget {
@@ -15,6 +16,7 @@ class SongColumnWidget extends StatefulWidget {
   final ValueChanged<String>? onSongExpansionToggle;
   final VoidCallback? onAddSong;
   final Widget? Function(Song)? songActions;
+  final AttachmentLoader? onLoadAttachment;
 
   const SongColumnWidget({
     super.key,
@@ -27,6 +29,7 @@ class SongColumnWidget extends StatefulWidget {
     this.onSongExpansionToggle,
     this.onAddSong,
     this.songActions,
+    this.onLoadAttachment,
   }) : assert(
          (expandedSongIds == null) == (onSongExpansionToggle == null),
          'Expanded song IDs and their toggle callback must be provided together.',
@@ -103,6 +106,7 @@ class _SongColumnWidgetState extends State<SongColumnWidget> {
               isExpanded: expandedSongIds.contains(song.id),
               availableLabels: widget.availableLabels,
               actions: widget.songActions?.call(song),
+              onLoadAttachment: widget.onLoadAttachment,
               onTap: song.displayedLyrics?.isNotEmpty == true
                   ? () => _toggleSongExpansion(song.id)
                   : null,
