@@ -53,6 +53,9 @@ class _BoardViewPageState extends ConsumerState<BoardViewPage> {
   bool get _globalWideSongColumns =>
       ref.read(settingsProvider).valueOrNull?.wideSongColumns ?? false;
 
+  bool get _globalShowLabels =>
+      ref.read(settingsProvider).valueOrNull?.showLabels ?? true;
+
   Widget _buildColumnPage(
     SongColumn column, {
     required bool canManage,
@@ -73,7 +76,7 @@ class _BoardViewPageState extends ConsumerState<BoardViewPage> {
       showBpm: _songList.showBpm,
       expandedSongIds: _expandedSongIds,
       onSongExpansionToggle: _toggleSongExpansion,
-      availableLabels: _songList.labels,
+      availableLabels: _globalShowLabels ? _songList.labels : const [],
       onAddSong: canManage && !hasFilters
           ? () => _openSongEditor(column.id)
           : null,
@@ -504,6 +507,11 @@ class _BoardViewPageState extends ConsumerState<BoardViewPage> {
     unawaited(_updateWideSongColumns(enabled));
   }
 
+  void _setShowLabels(bool enabled) {
+    if (!mounted || _globalShowLabels == enabled) return;
+    unawaited(_updateShowLabels(enabled));
+  }
+
   Future<void> _updateViewMode(bool enabled) async {
     try {
       await ref.read(settingsProvider.notifier).updateViewMode(enabled);
@@ -515,6 +523,14 @@ class _BoardViewPageState extends ConsumerState<BoardViewPage> {
   Future<void> _updateWideSongColumns(bool enabled) async {
     try {
       await ref.read(settingsProvider.notifier).updateWideSongColumns(enabled);
+    } on Exception catch (error) {
+      if (mounted) _showError(error);
+    }
+  }
+
+  Future<void> _updateShowLabels(bool enabled) async {
+    try {
+      await ref.read(settingsProvider.notifier).updateShowLabels(enabled);
     } on Exception catch (error) {
       if (mounted) _showError(error);
     }
@@ -549,12 +565,14 @@ class _BoardViewPageState extends ConsumerState<BoardViewPage> {
           readOnly: !_songList.canEdit,
           viewMode: _globalViewMode,
           wideColumns: _globalWideSongColumns,
+          showLabels: _globalShowLabels,
           showArtist: _songList.showArtist,
           showBpm: _songList.showBpm,
           artists: _songList.artists,
           labels: _songList.labels,
           onViewModeChanged: _setViewMode,
           onWideColumnsChanged: _setWideSongColumns,
+          onShowLabelsChanged: _setShowLabels,
           onShowArtistChanged: (val) =>
               _saveBoard(_songList.copyWith(showArtist: val)),
           onShowBpmChanged: (val) =>

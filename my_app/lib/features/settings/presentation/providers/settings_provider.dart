@@ -84,6 +84,12 @@ class SettingsController extends StateNotifier<AsyncValue<UserPreferences>> {
     await _persistWithRollback(previous, updated);
   }
 
+  Future<void> updateShowLabels(bool enabled) async {
+    final previous = state.valueOrNull ?? const UserPreferences();
+    final updated = previous.copyWith(showLabels: enabled);
+    await _persistWithRollback(previous, updated);
+  }
+
   Future<void> _persistWithRollback(
     UserPreferences previous,
     UserPreferences updated,

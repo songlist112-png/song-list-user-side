@@ -136,7 +136,11 @@ class SyncRemoteDataSource {
   }
 
   Future<Uint8List> downloadAttachment(String storagePath) =>
-      _client.storage.from('attachments').download(storagePath);
+      _client.storage.from(attachmentBucket(storagePath)).download(storagePath);
+
+  /// The app stores files at user/song/file; the web app at song/file.
+  static String attachmentBucket(String storagePath) =>
+      storagePath.split('/').length == 2 ? 'song-attachments' : 'attachments';
 
   Future<void> apply(SyncQueue item) async {
     final payload = item.payload == null

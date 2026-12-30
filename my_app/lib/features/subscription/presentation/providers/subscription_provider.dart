@@ -67,6 +67,8 @@ class SubscriptionGateController extends StateNotifier<SubscriptionGateState> {
   }) : _clock = clock ?? DateTime.now,
        super(const SubscriptionGateState.loading());
 
+  static const validationTimeout = Duration(seconds: 20);
+
   final SubscriptionRepository _repository;
   final String? Function() _userId;
   final DateTime Function() _clock;
@@ -74,7 +76,9 @@ class SubscriptionGateController extends StateNotifier<SubscriptionGateState> {
 
   Future<void> validate() async {
     _accessDeadlineTimer?.cancel();
-    if (state.status != SubscriptionGateStatus.loading) {
+    // Loading replaces the whole app, so keep open screens up while re-checking.
+    if (state.status != SubscriptionGateStatus.loading &&
+        state.status != SubscriptionGateStatus.entitled) {
       state = const SubscriptionGateState.loading();
     }
     final userId = _userId();
@@ -86,7 +90,9 @@ class SubscriptionGateController extends StateNotifier<SubscriptionGateState> {
     }
 
     try {
-      final entitlement = await _repository.validate(userId);
+      final entitlement = await _repository
+          .validate(userId)
+          .timeout(validationTimeout);
       if (mounted) _setEntitlement(entitlement, serverVerified: true);
     } catch (error) {
       SubscriptionEntitlement? cached;
@@ -153,6 +159,7 @@ class SubscriptionGateController extends StateNotifier<SubscriptionGateState> {
         expiration != null && expiration.isBefore(entitlement.offlineGraceUntil)
         ? expiration
         : entitlement.offlineGraceUntil;
+    _accessDeadlineTimer?.cancel();
     _accessDeadlineTimer = Timer(deadline.difference(now), () {
       if (mounted) unawaited(validate());
     });

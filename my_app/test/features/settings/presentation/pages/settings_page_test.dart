@@ -98,9 +98,12 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Wide Song Columns'));
     await tester.pumpAndSettle();
+    await tester.tap(find.text('Show Labels'));
+    await tester.pumpAndSettle();
 
     expect(repository.preferences.viewMode, isTrue);
     expect(repository.preferences.wideSongColumns, isTrue);
+    expect(repository.preferences.showLabels, isFalse);
   });
 
   testWidgets('Log Out shows a full-screen spinner until login opens', (

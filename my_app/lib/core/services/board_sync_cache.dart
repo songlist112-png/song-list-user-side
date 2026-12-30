@@ -435,6 +435,11 @@ class BoardSyncCache {
     );
   }
 
+  /// The web app stores files as `{uuid}-{name}`.
+  static final _webFilePrefix = RegExp(
+    r'^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}-',
+  );
+
   List<SongAttachment> _attachments(Object? value, Song? previous) {
     final localById = {
       for (final item in previous?.attachments ?? const <SongAttachment>[])
@@ -450,7 +455,7 @@ class BoardSyncCache {
             id: id,
             name: storedName.contains('__')
                 ? storedName.substring(storedName.indexOf('__') + 2)
-                : storedName,
+                : storedName.replaceFirst(_webFilePrefix, ''),
             storagePath: storagePath,
             localPath: localById[id],
             fileType: row['file_type'] as String,

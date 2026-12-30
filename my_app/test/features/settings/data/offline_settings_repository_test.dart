@@ -10,6 +10,7 @@ import 'package:my_app/features/settings/data/datasources/local_settings_datasou
 import 'package:my_app/features/settings/data/datasources/remote_settings_datasource.dart';
 import 'package:my_app/features/settings/data/repositories/settings_repository_impl.dart';
 import 'package:my_app/features/settings/data/models/user_preferences_model.dart';
+import 'package:my_app/features/settings/data/settings_sync_coordinator.dart';
 import 'package:my_app/features/settings/domain/entities/user_preferences.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -127,6 +128,34 @@ void main() {
       expect(syncRequests, 1);
     },
   );
+
+  test('labels stay visible for settings saved before the preference', () {
+    expect(UserPreferencesModel.fromJson(const {}).showLabels, isTrue);
+  });
+
+  test('sync applies a label change made on another device', () async {
+    final preferences = await SharedPreferences.getInstance();
+    final local = LocalSettingsDataSource(preferences: preferences);
+    await local.write(
+      const UserPreferencesModel(lyricsFontScale: 1, darkMode: false),
+    );
+    final remote = MockRemoteSettingsDataSource();
+    when(() => remote.fetch(userId: any(named: 'userId'))).thenAnswer(
+      (_) async => const UserPreferencesModel(
+        lyricsFontScale: 1,
+        darkMode: false,
+        showLabels: false,
+      ),
+    );
+
+    await SettingsSyncCoordinator(
+      isar: isar,
+      local: local,
+      remote: remote,
+    ).pull('user');
+
+    expect((await local.read())?.showLabels, isFalse);
+  });
 
   test('rapid saves coalesce into a single queue item', () async {
     final preferences = await SharedPreferences.getInstance();

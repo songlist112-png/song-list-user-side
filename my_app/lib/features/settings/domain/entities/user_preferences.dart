@@ -5,6 +5,7 @@ class UserPreferences {
     this.darkMode = false,
     this.viewMode = false,
     this.wideSongColumns = false,
+    this.showLabels = true,
   });
 
   static const double defaultLyricsFontScale = 1.0;
@@ -20,18 +21,21 @@ class UserPreferences {
   final bool darkMode;
   final bool viewMode;
   final bool wideSongColumns;
+  final bool showLabels;
 
   UserPreferences copyWith({
     double? lyricsFontScale,
     bool? darkMode,
     bool? viewMode,
     bool? wideSongColumns,
+    bool? showLabels,
   }) {
     return UserPreferences(
       lyricsFontScale: lyricsFontScale ?? this.lyricsFontScale,
       darkMode: darkMode ?? this.darkMode,
       viewMode: viewMode ?? this.viewMode,
       wideSongColumns: wideSongColumns ?? this.wideSongColumns,
+      showLabels: showLabels ?? this.showLabels,
     );
   }
 
@@ -41,10 +45,16 @@ class UserPreferences {
         other.lyricsFontScale == lyricsFontScale &&
         other.darkMode == darkMode &&
         other.viewMode == viewMode &&
-        other.wideSongColumns == wideSongColumns;
+        other.wideSongColumns == wideSongColumns &&
+        other.showLabels == showLabels;
   }
 
   @override
-  int get hashCode =>
-      Object.hash(lyricsFontScale, darkMode, viewMode, wideSongColumns);
+  int get hashCode => Object.hash(
+    lyricsFontScale,
+    darkMode,
+    viewMode,
+    wideSongColumns,
+    showLabels,
+  );
 }

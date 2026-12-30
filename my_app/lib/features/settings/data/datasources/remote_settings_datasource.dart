@@ -24,10 +24,8 @@ class RemoteSettingsDataSource {
   Future<UserPreferencesModel?> fetch({String? userId}) async {
     final row = await _client
         .from(_table)
-        .select(
-          'lyrics_font_scale, dark_mode, view_mode, '
-          'wide_song_columns, updated_at',
-        )
+        // Naming a column the server lacks would fail the whole sync run.
+        .select()
         .eq('user_id', userId ?? _currentUserId())
         .maybeSingle();
     if (row == null) return null;
@@ -47,6 +45,7 @@ class RemoteSettingsDataSource {
       'dark_mode': payload['dark_mode'] as bool? ?? false,
       'view_mode': payload['view_mode'] as bool? ?? false,
       'wide_song_columns': payload['wide_song_columns'] as bool? ?? false,
+      'show_labels': payload['show_labels'] as bool? ?? true,
       'updated_at': payload['updated_at'],
     }, onConflict: 'user_id');
   }

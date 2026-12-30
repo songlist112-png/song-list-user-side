@@ -14,6 +14,7 @@ class MenuBottomSheet extends ConsumerStatefulWidget {
   final bool showBpm;
   final bool viewMode;
   final bool wideColumns;
+  final bool showLabels;
   final List<Artist> artists;
   final List<Label> labels;
   final bool readOnly;
@@ -21,6 +22,7 @@ class MenuBottomSheet extends ConsumerStatefulWidget {
   final Future<bool> Function(bool) onShowBpmChanged;
   final ValueChanged<bool> onViewModeChanged;
   final ValueChanged<bool> onWideColumnsChanged;
+  final ValueChanged<bool> onShowLabelsChanged;
   final VoidCallback onAddArtist;
   final Future<void> Function(String) onRemoveArtist;
   final ValueChanged<Artist> onUpdateArtist;
@@ -36,6 +38,7 @@ class MenuBottomSheet extends ConsumerStatefulWidget {
     required this.showBpm,
     required this.viewMode,
     required this.wideColumns,
+    required this.showLabels,
     required this.artists,
     required this.labels,
     this.readOnly = false,
@@ -43,6 +46,7 @@ class MenuBottomSheet extends ConsumerStatefulWidget {
     required this.onShowBpmChanged,
     required this.onViewModeChanged,
     required this.onWideColumnsChanged,
+    required this.onShowLabelsChanged,
     required this.onAddArtist,
     required this.onRemoveArtist,
     required this.onUpdateArtist,
@@ -62,6 +66,7 @@ class _MenuBottomSheetState extends ConsumerState<MenuBottomSheet> {
   late bool _showBpm;
   late bool _viewMode;
   late bool _wideColumns;
+  late bool _showLabels;
   bool _savingDarkMode = false;
 
   ColorScheme get _colors => Theme.of(context).colorScheme;
@@ -74,6 +79,7 @@ class _MenuBottomSheetState extends ConsumerState<MenuBottomSheet> {
     _showBpm = widget.showBpm;
     _viewMode = widget.viewMode;
     _wideColumns = widget.wideColumns;
+    _showLabels = widget.showLabels;
   }
 
   @override
@@ -203,6 +209,14 @@ class _MenuBottomSheetState extends ConsumerState<MenuBottomSheet> {
                             value: _showBpm,
                             onChanged: (value) =>
                                 unawaited(_changeShowBpm(value)),
+                          ),
+                          _buildDivider(),
+                          _buildSwitchTile(
+                            icon: Icons.label_outline,
+                            title: 'Show Labels',
+                            subtitle: 'Display labels on song cards',
+                            value: _showLabels,
+                            onChanged: _changeShowLabels,
                           ),
                           _buildDivider(),
                           SwitchListTile(
@@ -341,6 +355,11 @@ class _MenuBottomSheetState extends ConsumerState<MenuBottomSheet> {
   void _changeWideColumns(bool value) {
     setState(() => _wideColumns = value);
     widget.onWideColumnsChanged(value);
+  }
+
+  void _changeShowLabels(bool value) {
+    setState(() => _showLabels = value);
+    widget.onShowLabelsChanged(value);
   }
 
   Future<void> _changeDarkMode(bool value) async {

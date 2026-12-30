@@ -50,11 +50,14 @@ void main() {
 
       await controller.updateViewMode(true);
       await controller.updateWideSongColumns(true);
+      await controller.updateShowLabels(false);
 
       expect(controller.state.asData?.value.viewMode, isTrue);
       expect(controller.state.asData?.value.wideSongColumns, isTrue);
       expect(repository.preferences.viewMode, isTrue);
       expect(repository.preferences.wideSongColumns, isTrue);
+      expect(controller.state.asData?.value.showLabels, isFalse);
+      expect(repository.preferences.showLabels, isFalse);
     },
   );
 }
